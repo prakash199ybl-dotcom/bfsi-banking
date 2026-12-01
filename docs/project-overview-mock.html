@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BFSI Ledger — Project Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a2326;
+    --bg2: #0d2b2d;
+    --paper: #f7f0e0;
+    --paper2: #efe4cd;
+    --ink: #17251f;
+    --ink-soft: #4a5b52;
+    --brass: #c9a24b;
+    --brass-dim: #8d7332;
+    --sage: #7fae9a;
+    --red: #cf6f5c;
+    --line: rgba(201, 162, 75, 0.26);
+    --line-soft: rgba(159, 182, 173, 0.14);
+    --muted: #9db3aa;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 82% -8%, rgba(201, 162, 75, 0.14), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, rgba(127, 174, 154, 0.08), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg2) 55%, #0a2023);
+    color: var(--paper);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: repeating-linear-gradient(0deg, transparent 0 31px, rgba(159, 182, 173, 0.045) 31px 32px);
+  }
+  .wrap { width: min(1160px, 92vw); margin-inline: auto; position: relative; z-index: 1; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10, 35, 38, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap { display: flex; align-items: center; gap: 18px; padding: 12px 0; }
+  .brand { font-family: var(--serif); font-size: 19px; letter-spacing: 0.02em; white-space: nowrap; }
+  .brand span { color: var(--brass); }
+  .nav { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
+  .nav a {
+    color: var(--muted); text-decoration: none; font-size: 11.5px;
+    letter-spacing: 0.14em; text-transform: uppercase; padding: 8px 10px; border-radius: 6px;
+  }
+  .nav a:hover { color: var(--brass); background: rgba(201, 162, 75, 0.08); }
+  .sim {
+    font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--brass); border: 1px dashed var(--brass-dim);
+    padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+  }
+
+  /* ---------- shared ---------- */
+  section { padding: 76px 0; border-bottom: 1px solid var(--line-soft); position: relative; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--brass); margin-bottom: 14px; font-weight: 500;
+  }
+  h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.12; margin-bottom: 12px; }
+  h3 { font-family: var(--serif); font-weight: 600; font-size: 19px; margin-bottom: 6px; }
+  .lede { color: var(--muted); max-width: 64ch; }
+  .card {
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.012));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .paper {
+    background: linear-gradient(158deg, #faf4e5, #efe3ca);
+    color: var(--ink);
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
+  }
+  .caps { font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass-dim); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .tiny { font-size: 12px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .rule { height: 1px; background: var(--line-soft); margin: 14px 0; }
+  .pill {
+    display: inline-block; font-size: 10.5px; letter-spacing: 0.06em;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
+    color: var(--muted); white-space: nowrap;
+  }
+  .pill.brass { color: var(--brass); border-color: var(--brass-dim); }
+  .pill.green { color: var(--sage); border-color: rgba(127, 174, 154, 0.5); }
+  .pill.red { color: var(--red); border-color: rgba(207, 111, 92, 0.5); }
+  .pill.dark { color: var(--ink-soft); border-color: rgba(23, 37, 31, 0.25); }
+
+  /* ---------- hero ---------- */
+  .hero { padding-top: 64px; }
+  .hero-grid { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 40px; align-items: center; }
+  h1 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(38px, 6vw, 64px); line-height: 1.02; letter-spacing: -0.01em;
+    margin: 6px 0 18px;
+  }
+  h1 em { font-style: italic; color: var(--brass); }
+  .hero p { color: var(--muted); max-width: 56ch; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .chip {
+    font-size: 12px; color: var(--paper); background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--line-soft); padding: 6px 12px; border-radius: 999px;
+  }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 34px; }
+  .stat { border-left: 2px solid var(--brass-dim); padding-left: 14px; }
+  .stat b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 600; }
+  .stat span { font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+  .balance-card { padding: 24px; transform: rotate(-0.6deg); }
+  .balance-card .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .balance { font-family: var(--serif); font-size: clamp(30px, 4vw, 42px); font-variant-numeric: tabular-nums; margin: 10px 0 2px; }
+  .ledger-lines { margin-top: 16px; }
+  .lrow { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px dashed rgba(23, 37, 31, 0.18); font-size: 13px; }
+  .lrow small { color: var(--ink-soft); }
+  .amount-in { color: #3f7258; font-variant-numeric: tabular-nums; }
+  .amount-out { color: #963f2f; font-variant-numeric: tabular-nums; }
+
+  /* ---------- architecture ---------- */
+  .flowline {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin: 26px 0 22px; font-size: 12.5px; color: var(--muted);
+  }
+  .flowline b { color: var(--paper); font-weight: 500; }
+  .flowline .arr { color: var(--brass); }
+  .arch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .arch .card h3 { font-size: 16px; }
+  .arch ul { list-style: none; padding: 0; margin: 10px 0 0; }
+  .arch li { font-size: 13px; color: var(--muted); padding: 4px 0 4px 14px; position: relative; }
+  .arch li::before { content: ""; position: absolute; left: 0; top: 11px; width: 5px; height: 5px; border-radius: 50%; background: var(--brass); opacity: 0.7; }
+  .chain { margin-top: 14px; padding: 14px 18px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+  .chain code {
+    font-family: var(--mono); font-size: 11.5px; color: var(--paper);
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line-soft);
+    padding: 3px 8px; border-radius: 6px;
+  }
+
+  /* ---------- features ---------- */
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-top: 26px; }
+  .feat { position: relative; padding-top: 18px; }
+  .feat .n {
+    font-family: var(--serif); font-size: 13px; color: var(--brass);
+    letter-spacing: 0.08em; display: block; margin-bottom: 4px;
+  }
+  .feat h3 { font-size: 16.5px; margin-bottom: 4px; }
+  .feat p { font-size: 13px; color: var(--muted); }
+  .feat .pill { margin-top: 10px; }
+  .core { margin-top: 26px; }
+  .core .chips { margin-top: 10px; }
+
+  /* ---------- flows ---------- */
+  .tabs { display: flex; gap: 8px; margin: 24px 0 18px; flex-wrap: wrap; }
+  .tab {
+    font-family: var(--sans); font-size: 12.5px; cursor: pointer;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--line); padding: 9px 16px; border-radius: 999px;
+  }
+  .tab:hover { color: var(--brass); }
+  .tab.active { background: var(--brass); color: #241b07; border-color: var(--brass); font-weight: 600; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+  .step { padding: 18px; }
+  .step .n {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--brass-dim); color: var(--brass);
+    font-family: var(--serif); font-size: 13px; margin-bottom: 10px;
+  }
+  .step h3 { font-size: 15.5px; }
+  .step p { font-size: 12.8px; color: var(--muted); }
+  .scoreboard { margin-top: 14px; padding: 18px; }
+  .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line-soft); font-size: 13px; color: var(--muted); }
+  .srow:last-child { border-bottom: 0; }
+  .srow b { color: var(--paper); font-weight: 500; }
+  .srow .pts { font-variant-numeric: tabular-nums; color: var(--brass); font-size: 12.5px; }
+  .gauge-wrap { margin-top: 16px; padding: 18px; }
+  .gauge { height: 12px; border-radius: 999px; position: relative; overflow: hidden;
+    background: linear-gradient(90deg, #4d7d68 0 30%, #c9a24b 30% 60%, #b5583f 60% 100%); }
+  .gmarks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .gmarks span:nth-child(2), .gmarks span:nth-child(3) { text-align: center; }
+  .glegend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .glegend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+  /* ---------- screens ---------- */
+  .sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; margin-top: 26px; }
+  .frame { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .fbar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--line-soft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+  .furl { margin-left: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .screen { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .cap { font-size: 12px; color: var(--muted); padding: 0 4px 16px; }
+  .cap b { color: var(--paper); font-weight: 500; }
+
+  .mini-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .mini-balance { font-family: var(--serif); font-size: 30px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .qbtn { border: 1px solid rgba(23, 37, 31, 0.18); border-radius: 9px; padding: 8px 4px; text-align: center; font-size: 10.5px; color: var(--ink-soft); }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 64px; padding-top: 6px; }
+  .bars i { flex: 1; background: linear-gradient(180deg, rgba(23, 37, 31, 0.55), rgba(23, 37, 31, 0.22)); border-radius: 4px 4px 0 0; display: block; }
+  .bars i.hi { background: linear-gradient(180deg, #a8842f, #c9a24b); }
+  .muted-ink { color: var(--ink-soft); }
+  .tx { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px dashed rgba(23, 37, 31, 0.16); font-size: 12.5px; }
+  .tx .desc { display: flex; flex-direction: column; }
+  .tx small { color: var(--ink-soft); font-size: 10.5px; }
+  .tx .amt { font-variant-numeric: tabular-nums; }
+
+  .field { border: 1px solid var(--line-soft); border-radius: 9px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .field b { color: var(--paper); font-weight: 500; }
+  .btn { border-radius: 9px; padding: 10px 14px; font-size: 12.5px; text-align: center; font-weight: 600; }
+  .btn.brass { background: var(--brass); color: #241b07; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--paper); font-weight: 500; }
+  .banner {
+    border: 1px solid rgba(201, 162, 75, 0.45);
+    background: linear-gradient(120deg, rgba(201, 162, 75, 0.14), rgba(201, 162, 75, 0.05));
+    border-radius: 10px; padding: 11px 13px; font-size: 12px; color: #e7d9b9;
+  }
+  .banner b { color: var(--brass); }
+  .member { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 12.5px; }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(201, 162, 75, 0.16); border: 1px solid var(--brass-dim);
+    color: var(--brass); font-size: 11px; font-family: var(--serif);
+  }
+  .member .m-name { flex: 1; }
+  .progress { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 50%; background: var(--sage); border-radius: 999px; }
+  .linkbox {
+    font-family: var(--mono); font-size: 11px; color: var(--brass);
+    border: 1px dashed var(--brass-dim); border-radius: 8px;
+    padding: 9px 11px; display: flex; justify-content: space-between; gap: 8px;
+  }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.mini th { text-align: left; font-weight: 500; color: var(--muted); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid var(--line-soft); }
+  table.mini td { padding: 8px 4px; border-bottom: 1px dashed var(--line-soft); color: var(--paper); }
+  .sev { font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+  .sev.hi { background: rgba(207, 111, 92, 0.16); color: var(--red); }
+  .sev.md { background: rgba(201, 162, 75, 0.16); color: var(--brass); }
+  .otp { display: flex; gap: 8px; }
+  .otp i {
+    flex: 1; height: 42px; border: 1px solid var(--line); border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 18px; color: var(--brass); font-style: normal;
+  }
+
+  /* ---------- data ---------- */
+  .tgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 24px; }
+  .tbl { padding: 15px 16px; }
+  .tbl code { font-family: var(--mono); font-size: 12.5px; color: var(--brass); }
+  .tbl p { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .tbl .new { float: right; }
+  .rkeys { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 11.5px; }
+  .rkeys span { border: 1px solid var(--line-soft); background: rgba(255, 255, 255, 0.04); padding: 5px 9px; border-radius: 6px; color: var(--muted); }
+
+  /* ---------- roadmap ---------- */
+  .road { margin-top: 26px; }
+  .phase {
+    display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center;
+    padding: 13px 4px; border-bottom: 1px dashed var(--line-soft); font-size: 13.5px;
+  }
+  .phase .ph { font-family: var(--serif); color: var(--brass); font-size: 13px; }
+  .phase .name { color: var(--paper); }
+  .phase .name small { display: block; color: var(--muted); font-size: 11.5px; }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 12.5px; }
+  footer b { color: var(--paper); font-weight: 500; }
+
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body::before { display: none; }
+    .topbar { position: static; }
+    .nav { display: flex; }
+    section { padding: 34px 0; }
+    .card, .paper, .frame, .step { break-inside: avoid; }
+  }
+  @media (max-width: 920px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    .arch { grid-template-columns: repeat(2, 1fr); }
+    .nav { display: none; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    section { padding: 52px 0; }
+    .arch { grid-template-columns: 1fr; }
+    .stat b { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">BFSI <span>Ledger</span></div>
+    <nav class="nav">
+      <a href="#overview">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#features">Features</a>
+      <a href="#flows">Flows</a>
+      <a href="#screens">Screens</a>
+      <a href="#data">Data</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+    <div class="sim">Simulated money</div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section id="overview" class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Portfolio build · BFSI demo · Nov 2026</div>
+          <h1>Banking with a<br /><em>risk-aware</em> ledger.</h1>
+          <p>
+            A full-stack banking demo — not just CRUD. Every login is scored, every transfer is
+            fraud-checked, every transaction can be split with friends, and a compliance layer
+            watches the ledger for suspicious patterns. All money is simulated and every service
+            runs on a free tier.
+          </p>
+          <div class="chips">
+            <span class="chip">Node + Express</span>
+            <span class="chip">PostgreSQL + Sequelize</span>
+            <span class="chip">Redis</span>
+            <span class="chip">Socket.IO</span>
+            <span class="chip">React + Vite</span>
+            <span class="chip">JWT + refresh</span>
+            <span class="chip">PDFKit / CSV</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><b>11</b><span>Unique features</span></div>
+            <div class="stat"><b>13</b><span>Build phases</span></div>
+            <div class="stat"><b>11</b><span>Tables</span></div>
+            <div class="stat"><b>0</b><span>Paid services</span></div>
+          </div>
+        </div>
+        <div class="paper balance-card">
+          <div class="top">
+            <span class="caps">Savings · 4421</span>
+            <span class="pill dark">KYC verified</span>
+          </div>
+          <div class="balance num">₹1,28,450.00</div>
+          <div class="tiny muted-ink">Available balance · last synced just now</div>
+          <div class="ledger-lines">
+            <div class="lrow"><span>Swiggy · <small>Food · auto-tagged</small></span><span class="amount-out">− ₹486.00</span></div>
+            <div class="lrow"><span>Salary credit</span><span class="amount-in">+ ₹85,000.00</span></div>
+            <div class="lrow"><span>Rent · <small>Housing</small></span><span class="amount-out">− ₹18,000.00</span></div>
+            <div class="lrow"><span>Split settlement · Rahul</span><span class="amount-in">+ ₹500.00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ARCHITECTURE ================= -->
+  <section id="architecture">
+    <div class="wrap">
+      <div class="eyebrow">How it fits together</div>
+      <h2>One API, four moving parts</h2>
+      <p class="lede">
+        Controllers stay thin. Risk logic lives in services. Middleware only intercepts requests.
+        Sockets are separate from REST. Money always moves inside a single Postgres transaction.
+      </p>
+
+      <div class="flowline">
+        <b>Browser</b> <span class="arr">→</span> REST + JWT
+        <span class="arr">→</span> <b>Express</b> <span class="arr">→</span> services
+        <span class="arr">→</span> <b>Postgres / Redis</b>
+        <span class="arr">→</span> Socket.IO push <span class="arr">→</span> <b>Browser</b>
+      </div>
+
+      <div class="arch">
+        <div class="card">
+          <h3>Client</h3>
+          <ul>
+            <li>React + Vite SPA</li>
+            <li>Axios with silent token refresh</li>
+            <li>socket.io-client for live alerts</li>
+            <li>Recharts analytics</li>
+            <li>Ledger-book design system</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>API + Middleware</h3>
+          <ul>
+            <li>helmet, CORS, JSON limits</li>
+            <li>JWT access + refresh rotation</li>
+            <li>Rate limiting per IP / user</li>
+            <li>Joi validation at the edge</li>
+            <li>Central error handler</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Services</h3>
+          <ul>
+            <li>riskEngine · login scoring</li>
+            <li>fraudCheck · transfer scoring</li>
+            <li>categorization · keyword + optional AI</li>
+            <li>amlMonitor · post-commit rules</li>
+            <li>scheduler · recurring transfers</li>
+            <li>statement · PDF / CSV builder</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Data + Realtime</h3>
+          <ul>
+            <li>Postgres: 11 tables, DECIMAL money</li>
+            <li>Redis: sessions, OTP, rate counters, sockets</li>
+            <li>Socket rooms per user</li>
+            <li>Events: transaction:new, session:anomaly, aml:case, split:invited</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card chain">
+        Request chain:
+        <code>helmet</code> <span class="arr">→</span>
+        <code>rateLimit</code> <span class="arr">→</span>
+        <code>auth</code> <span class="arr">→</span>
+        <code>validate</code> <span class="arr">→</span>
+        <code>controller</code> <span class="arr">→</span>
+        <code>service</code> <span class="arr">→</span>
+        <code>sequelize</code> <span class="arr">→</span>
+        <code>socket emit</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section id="features">
+    <div class="wrap">
+      <div class="eyebrow">What makes it different</div>
+      <h2>11 unique features</h2>
+      <p class="lede">Core banking is table stakes. These are the features a reviewer will remember.</p>
+
+      <div class="fgrid">
+        <div class="card feat"><span class="n">01</span><h3>Risk-based adaptive login</h3><p>Device, IP shift, odd hour and failed attempts produce a 0–100 score: direct login, email OTP, or OTP + alert.</p><span class="pill brass">Security</span></div>
+        <div class="card feat"><span class="n">02</span><h3>Trusted device indicator</h3><p>Recognised devices are shown on the login screen; new ones must pass OTP before being trusted.</p><span class="pill brass">Security</span></div>
+        <div class="card feat"><span class="n">03</span><h3>Session anomaly detection</h3><p>Two active sessions from different places trigger a real-time alert to the older session.</p><span class="pill brass">Realtime</span></div>
+        <div class="card feat"><span class="n">04</span><h3>Live transaction alerts</h3><p>Credits and debits push instantly over Socket.IO — no polling, no refresh.</p><span class="pill brass">Realtime</span></div>
+        <div class="card feat"><span class="n">05</span><h3>Auto categorization</h3><p>Keyword rules tag Swiggy as Food, rent as Housing. Only unmatched items fall back to AI.</p><span class="pill brass">Data</span></div>
+        <div class="card feat"><span class="n">06</span><h3>Fraud check on transfer</h3><p>Amount outliers, new payees, night hours and velocity raise a score: direct, confirm modal, or OTP.</p><span class="pill brass">Security</span></div>
+        <div class="card feat"><span class="n">07</span><h3>PDF / CSV statements</h3><p>Pick a date range, download a bank-style statement generated with PDFKit or CSV export.</p><span class="pill brass">Data</span></div>
+        <div class="card feat"><span class="n">08</span><h3>AML suspicious activity monitor</h3><p>Post-commit rules flag structuring, rapid in-out mule patterns and dormant-then-large debits into a risk case queue.</p><span class="pill green">Compliance</span></div>
+        <div class="card feat"><span class="n">09</span><h3>Recurring transfers</h3><p>Monthly rent-style schedules with pause/resume, idempotent runs and auto-pause after repeated failures.</p><span class="pill green">Core+</span></div>
+        <div class="card feat"><span class="n">10</span><h3>KYC upload + review</h3><p>Document upload with simulated compliance review. Unverified accounts get lower transfer limits.</p><span class="pill green">Compliance</span></div>
+        <div class="card feat"><span class="n">11</span><h3>Split-wise transactions</h3><p>Split any debit across friends, share a public link, and settle shares back into the ledger as credits.</p><span class="pill green">UX</span></div>
+      </div>
+
+      <div class="core">
+        <div class="caps">Core banking underneath</div>
+        <div class="chips">
+          <span class="chip">Register / Login</span>
+          <span class="chip">Dashboard</span>
+          <span class="chip">Balances</span>
+          <span class="chip">Transaction history</span>
+          <span class="chip">Credit / Debit</span>
+          <span class="chip">Money transfer</span>
+          <span class="chip">Beneficiaries</span>
+          <span class="chip">Search & filters</span>
+          <span class="chip">Spending analytics</span>
+          <span class="chip">Notifications</span>
+          <span class="chip">Profile & security</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FLOWS ================= -->
+  <section id="flows">
+    <div class="wrap">
+      <div class="eyebrow">The three flows that matter</div>
+      <h2>How the logic actually runs</h2>
+
+      <div class="tabs">
+        <button class="tab active" data-flow="login">Login risk</button>
+        <button class="tab" data-flow="transfer">Transfer fraud</button>
+        <button class="tab" data-flow="split">Split-wise</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="panel active" id="flow-login">
+        <div class="steps">
+          <div class="card step"><span class="n">1</span><h3>Capture & fingerprint</h3><p>IP and User-Agent are parsed with ua-parser-js. Fingerprint = hash(UA + IP subnet).</p></div>
+          <div class="card step"><span class="n">2</span><h3>Verify password</h3><p>bcrypt compare. On failure: generic error, attempt logged, Redis counter incremented.</p></div>
+          <div class="card step"><span class="n">3</span><h3>Score the attempt</h3><p>Known device? Recent IP? Normal hour? Recent failures? Each adds risk points.</p></div>
+          <div class="card step"><span class="n">4</span><h3>Decide the path</h3><p>Low score: login. Medium: email OTP. High: OTP + alert email. OTP lives 5 minutes in Redis.</p></div>
+          <div class="card step"><span class="n">5</span><h3>Issue & watch</h3><p>JWT (short) + refresh (7d), session in Redis. Device marked trusted. Another active session gets a socket alert.</p></div>
+        </div>
+
+        <div class="grid-2" style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:14px;margin-top:14px;">
+          <div class="card scoreboard">
+            <div class="caps" style="margin-bottom:8px;">Score weights</div>
+            <div class="srow"><span>Unknown device</span><span class="pts">+40</span></div>
+            <div class="srow"><span>IP / location change</span><span class="pts">+30</span></div>
+            <div class="srow"><span>Unusual time (00:00–05:00)</span><span class="pts">+15</span></div>
+            <div class="srow"><span>Recent failed attempts</span><span class="pts">+0 … +30</span></div>
+            <div class="srow"><b>Known, trusted device at office hours</b><span class="pts">0</span></div>
+          </div>
+          <div class="card gauge-wrap">
+            <div class="caps" style="margin-bottom:10px;">Thresholds</div>
+            <div class="gauge"></div>
+            <div class="gmarks"><span>0 · direct login</span><span>31–60 · email OTP</span><span>60+ · OTP + alert</span></div>
+            <div class="glegend">
+              <span><i style="background:#4d7d68"></i>Allow</span>
+              <span><i style="background:#c9a24b"></i>Step-up</span>
+              <span><i style="background:#b5583f"></i>Block & alert</span>
+            </div>
+            <div class="rule"></div>
+            <div class="tiny muted">IP-level limit: max 5 attempts per 15 minutes, enforced separately in Redis.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSFER -->
+      <div class="panel" id="flow-transfer">
+        <div class="steps">
+          <div class="card step"><span class="n">1</span><h3>Score before moving money</h3><p>Amount vs 30-day average, payee age, first-time payee, night hour, and 10-minute velocity.</p></div>
+          <div class="card step"><span class="n">2</span><h3>Pick the gate</h3><p>≤ 40 process directly. 41–70 show a confirmation modal with reasons. 70+ requires OTP.</p></div>
+          <div class="card step"><span class="n">3</span><h3>Move money atomically</h3><p>One Postgres transaction: sender debit row, receiver credit row, both balances. Any failure rolls back.</p></div>
+          <div class="card step"><span class="n">4</span><h3>Notify & watch</h3><p>Socket event to both users. AML monitor then inspects the committed transaction for suspicious patterns.</p></div>
+        </div>
+
+        <div class="grid-2" style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:14px;margin-top:14px;">
+          <div class="card scoreboard">
+            <div class="caps" style="margin-bottom:8px;">Score weights</div>
+            <div class="srow"><span>Amount &gt; 5× 30-day average</span><span class="pts">+50</span></div>
+            <div class="srow"><span>Amount &gt; 3× 30-day average</span><span class="pts">+35</span></div>
+            <div class="srow"><span>Payee added less than 24h ago</span><span class="pts">+30</span></div>
+            <div class="srow"><span>First transfer to payee</span><span class="pts">+20</span></div>
+            <div class="srow"><span>3+ transfers in 10 minutes</span><span class="pts">+25</span></div>
+            <div class="srow"><span>Night transfer (00:00–05:00)</span><span class="pts">+15</span></div>
+          </div>
+          <div class="card gauge-wrap">
+            <div class="caps" style="margin-bottom:10px;">Thresholds</div>
+            <div class="gauge"></div>
+            <div class="gmarks"><span>0–40 · direct</span><span>41–70 · confirm</span><span>70+ · OTP</span></div>
+            <div class="rule"></div>
+            <div class="tiny muted">The confirm step reuses the original request; OTP is verified before any ledger row is written.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPLIT -->
+      <div class="panel" id="flow-split">
+        <div class="steps">
+          <div class="card step"><span class="n">1</span><h3>Start from a debit</h3><p>Open any successful debit and hit “Split”. One split per transaction, enforced by a unique key.</p></div>
+          <div class="card step"><span class="n">2</span><h3>Add members</h3><p>Search registered users by email or add external contacts by name. Equal split (with paise rounding) or custom shares.</p></div>
+          <div class="card step"><span class="n">3</span><h3>Share the link</h3><p>A tokenised public page shows who paid, each share and who is pending — no login needed.</p></div>
+          <div class="card step"><span class="n">4</span><h3>Mark paid</h3><p>Registered members tap “I've paid” in-app. Payer confirms receipt for external members.</p></div>
+          <div class="card step"><span class="n">5</span><h3>Settle into the ledger</h3><p>On payer confirmation, a credit row lands in the payer's account under category “Split Settlement”.</p></div>
+        </div>
+
+        <div class="grid-2" style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:14px;margin-top:14px;">
+          <div class="card">
+            <div class="caps" style="margin-bottom:10px;">Rules</div>
+            <div class="srow"><span>Only debit transactions can be split</span><span class="pts">1 split / tx</span></div>
+            <div class="srow"><span>Creator's own share is auto-included</span><span class="pts">remainder</span></div>
+            <div class="srow"><span>Equal split rounding</span><span class="pts">last share</span></div>
+            <div class="srow"><span>Custom shares must sum to total</span><span class="pts">exact</span></div>
+            <div class="srow"><span>Minimum share</span><span class="pts">₹1</span></div>
+          </div>
+          <div class="card">
+            <div class="caps" style="margin-bottom:10px;">Settlement path</div>
+            <div class="tiny muted" style="line-height:1.9;">
+              member marks paid <span style="color:var(--brass)">→</span>
+              payer notified <span style="color:var(--brass)">→</span>
+              payer confirms <span style="color:var(--brass)">→</span>
+              credit transaction written <span style="color:var(--brass)">→</span>
+              split settled
+            </div>
+            <div class="rule"></div>
+            <div class="tiny muted">Confirmation runs balance update + transaction row inside one Postgres transaction, same as transfers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREENS ================= -->
+  <section id="screens">
+    <div class="wrap">
+      <div class="eyebrow">What the user sees</div>
+      <h2>Six screens, one design language</h2>
+      <p class="lede">Dark ink-teal canvas, brass accents, cream paper cards, Fraunces numerals with Inter UI.</p>
+
+      <div class="sgrid">
+        <!-- login -->
+        <div class="card frame">
+          <div class="fbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="furl">bfsi.app/login</span></div>
+          <div class="screen">
+            <div class="mini-head"><span>Welcome back</span><span class="pill brass">Trusted device</span></div>
+            <div class="field">prakash@demo.in <span class="muted">email</span></div>
+            <div class="field">•••••••••• <span class="muted">password</span></div>
+            <div class="banner"><b>Risk 55 · OTP sent.</b> New IP detected (+30) and light hour (+15). Code expires in 5 minutes.</div>
+            <div class="otp"><i>4</i><i>7</i><i>2</i><i>9</i><i>1</i><i>6</i></div>
+            <div class="btn brass">Verify & continue</div>
+            <div class="cap" style="padding:0;"><b>Adaptive login:</b> trusted device skips the OTP; anything odd requires it.</div>
+          </div>
+        </div>
+
+        <!-- dashboard -->
+        <div class="card frame">
+          <div class="fbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="furl">bfsi.app/dashboard</span></div>
+          <div class="screen">
+            <div class="paper" style="padding:16px;border-radius:11px;">
+              <div class="mini-head"><span>Savings · 4421</span><span class="pill dark">Live</span></div>
+              <div class="mini-balance">₹1,28,450.00</div>
+              <div class="quick">
+                <div class="qbtn">Transfer</div><div class="qbtn">Split</div><div class="qbtn">Statement</div><div class="qbtn">History</div>
+              </div>
+              <div class="bars">
+                <i style="height:38%"></i><i style="height:62%"></i><i class="hi" style="height:88%"></i><i style="height:45%"></i><i style="height:70%"></i>
+              </div>
+            </div>
+            <div class="tx"><div class="desc"><span>Swiggy</span><small>Food · 10:42</small></div><span class="amt" style="color:var(--red)">− ₹486.00</span></div>
+            <div class="tx"><div class="desc"><span>Salary credit</span><small>Income · 09:00</small></div><span class="amt" style="color:var(--sage)">+ ₹85,000.00</span></div>
+            <div class="tx"><div class="desc"><span>Split · Team dinner</span><small>Rahul confirmed · 2/4</small></div><span class="amt" style="color:var(--sage)">+ ₹500.00</span></div>
+            <div class="cap" style="padding:0;"><b>Dashboard:</b> balance, quick actions, spending trend, live recent activity.</div>
+          </div>
+        </div>
+
+        <!-- transfer -->
+        <div class="card frame">
+          <div class="fbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="furl">bfsi.app/transfer</span></div>
+          <div class="screen">
+            <div class="mini-head"><span>New transfer</span><span class="pill">To beneficiary</span></div>
+            <div class="field">Neha Verma · •••4821 <span class="muted">payee</span></div>
+            <div class="field"><b>₹24,500.00</b><span class="muted">amount</span></div>
+            <div class="banner"><b>Confirmation required · score 65.</b> New payee (+30), above 3× your average (+35). Confirm to proceed.</div>
+            <div class="btn brass">Confirm transfer</div>
+            <div class="btn ghost">Cancel</div>
+            <div class="cap" style="padding:0;"><b>Fraud gate:</b> score 70+ switches this button to an OTP flow instead.</div>
+          </div>
+        </div>
+
+        <!-- split modal -->
+        <div class="card frame">
+          <div class="fbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="furl">bfsi.app/transactions · split</span></div>
+          <div class="screen">
+            <div class="mini-head"><span>Split · Team dinner</span><span class="pill brass">₹2,000</span></div>
+            <div class="small muted" style="font-size:12px;">4 people · ₹500.00 each · equal split</div>
+            <div class="member"><span class="avatar">P</span><span class="m-name">You <small class="muted">· paid</small></span><span class="pill green">₹2,000</span></div>
+            <div class="member"><span class="avatar">R</span><span class="m-name">Rahul Sharma</span><span class="pill green">paid</span></div>
+            <div class="member"><span class="avatar">N</span><span class="m-name">Neha Verma</span><span class="pill">pending</span></div>
+            <div class="member"><span class="avatar">A</span><span class="m-name">Arjun K <small class="muted">· external</small></span><span class="pill">link sent</span></div>
+            <div class="linkbox"><span>bfsi.app/s/8f3a…c91</span><span>copy</span></div>
+            <div class="cap" style="padding:0;"><b>Split:</b> add app users or external contacts; share link works without login.</div>
+          </div>
+        </div>
+
+        <!-- public split -->
+        <div class="card frame">
+          <div class="fbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="furl">bfsi.app/s/8f3a…c91</span></div>
+          <div class="screen">
+            <div class="mini-head"><span>Split · shared by Prakash</span><span class="pill">read only</span></div>
+            <div class="paper" style="padding:14px;border-radius:11px;">
+              <div class="caps">Team dinner · 22 Nov</div>
+              <div class="mini-balance" style="font-size:26px;">₹2,000.00</div>
+              <div class="tiny muted-ink">4 members · ₹500.00 each</div>
+              <div class="progress" style="margin-top:10px;background:rgba(23,37,31,.12);"><i></i></div>
+              <div class="tiny muted-ink" style="margin-top:6px;">2 of 4 settled</div>
+            </div>
+            <div class="member"><span class="avatar">N</span><span class="m-name">Neha Verma</span><span class="pill red">pending</span></div>
+            <div class="member"><span class="avatar">A</span><span class="m-name">Arjun K</span><span class="pill red">pending</span></div>
+            <div class="cap" style="padding:0;"><b>Public page:</b> names and shares only — no account numbers, no balances.</div>
+          </div>
+        </div>
+
+        <!-- compliance -->
+        <div class="card frame">
+          <div class="fbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="furl">bfsi.app/compliance</span></div>
+          <div class="screen">
+            <div class="mini-head"><span>Risk case queue</span><span class="pill brass">role: compliance</span></div>
+            <table class="mini">
+              <tr><th>Case</th><th>Rule</th><th>Sev</th><th>Status</th></tr>
+              <tr><td>C-1042</td><td>Structuring</td><td><span class="sev hi">high</span></td><td>open</td></tr>
+              <tr><td>C-1041</td><td>Rapid in/out</td><td><span class="sev hi">high</span></td><td>open</td></tr>
+              <tr><td>C-1039</td><td>Dormant → large</td><td><span class="sev md">medium</span></td><td>open</td></tr>
+              <tr><td>KYC-88</td><td>Document review</td><td><span class="sev md">medium</span></td><td>pending</td></tr>
+            </table>
+            <div class="cap" style="padding:0;"><b>Compliance view:</b> AML cases and KYC reviews share one role, one queue.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DATA ================= -->
+  <section id="data">
+    <div class="wrap">
+      <div class="eyebrow">Under the hood</div>
+      <h2>Eleven tables, two stores</h2>
+      <p class="lede">Money is DECIMAL(12,2) — never float. Transfers, settlements and scheduled runs all write ledgers atomically.</p>
+
+      <div class="tgrid">
+        <div class="card tbl"><code>users</code><p>identity, role (customer / compliance), kyc_status</p></div>
+        <div class="card tbl"><code>accounts</code><p>one per user seed, balance in DECIMAL(12,2)</p></div>
+        <div class="card tbl"><code>transactions</code><p>credit / debit, category, status, beneficiary ref</p></div>
+        <div class="card tbl"><code>beneficiaries</code><p>saved payees with nickname</p></div>
+        <div class="card tbl"><code>login_attempts</code><p>IP, device JSONB, risk score, outcome</p></div>
+        <div class="card tbl"><code>devices</code><p>fingerprint, trusted flag, last used</p></div>
+        <div class="card tbl"><code>risk_cases</code><span class="pill brass new">new</span><p>AML rule hits, severity, resolution notes</p></div>
+        <div class="card tbl"><code>scheduled_transfers</code><span class="pill brass new">new</span><p>frequency, next run, pause state</p></div>
+        <div class="card tbl"><code>scheduled_transfer_runs</code><span class="pill brass new">new</span><p>idempotent execution log per due date</p></div>
+        <div class="card tbl"><code>kyc_documents</code><span class="pill brass new">new</span><p>file metadata, review status and notes</p></div>
+        <div class="card tbl"><code>splits</code> + <code>split_shares</code><span class="pill brass new">new</span><p>tokenised public view, per-member settlement</p></div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="caps" style="margin-bottom:10px;">Redis keys</div>
+        <div class="rkeys">
+          <span>session:{sessionId} · TTL</span>
+          <span>otp:{userId} · 5 min</span>
+          <span>ratelimit:login:{ip} · 15 min</span>
+          <span>sockets:{userId} · set of socket ids</span>
+          <span>failed:{userId} · counter</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROADMAP ================= -->
+  <section id="roadmap">
+    <div class="wrap">
+      <div class="eyebrow">Build order</div>
+      <h2>13 phases, dependency-ordered</h2>
+      <p class="lede">Each phase ends with something runnable. Features are added only after the ledger underneath is trustworthy.</p>
+
+      <div class="road">
+        <div class="phase"><span class="ph">01</span><span class="name">Foundation<small>config, DB, Redis, 6 models, health route</small></span><span class="pill green">Done</span></div>
+        <div class="phase"><span class="ph">02</span><span class="name">Auth core<small>register/login, JWT + refresh, risk engine, OTP, trusted devices</small></span><span class="pill brass">Next</span></div>
+        <div class="phase"><span class="ph">03</span><span class="name">Accounts + transactions<small>balances, history, filters, auto-categorization</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">04</span><span class="name">Transfer + fraud + realtime<small>beneficiaries, atomic double-entry, Socket.IO alerts</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">05</span><span class="name">Statements + profile<small>PDF/CSV, notifications, login history, device management</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">06</span><span class="name">Analytics<small>monthly spending by category with Recharts</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">07</span><span class="name">Frontend core<small>auth, dashboard, transfer, history screens</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">08</span><span class="name">Frontend depth<small>analytics, statements, settings, empty & loading states</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">09</span><span class="name">AML monitor + compliance role<small>3 rules, risk case queue, resolution flow</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">10</span><span class="name">Scheduled transfers<small>scheduler, idempotent runs, auto-pause</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">11</span><span class="name">KYC flow<small>upload, review queue, unverified transfer limits</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">12</span><span class="name">Split-wise<small>split modal, public link, settlement credits</small></span><span class="pill">Planned</span></div>
+        <div class="phase"><span class="ph">13</span><span class="name">Polish & deploy<small>seed data, responsive pass, README, Render + Vercel</small></span><span class="pill">Planned</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>BFSI Ledger</b> — portfolio demo. No real payments, no real KYC. Balances, transfers and settlements are simulated for demonstration.
+    Stack runs entirely on free tiers; email OTP keeps it free while still exercising the same step-up logic as SMS.
+  </div>
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('flow-' + tab.dataset.flow).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
