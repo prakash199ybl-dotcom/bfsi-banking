@@ -26,6 +26,8 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
+      - key: DEMO_OTP
+        value: "123456"
       - key: REDIS_URL
         sync: false
       - key: CORS_ORIGIN

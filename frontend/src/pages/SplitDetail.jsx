@@ -32,6 +32,7 @@ export default function SplitDetail() {
   const [actionId, setActionId] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function load(quiet = false) {
     if (!quiet) setLoading(true);
@@ -100,6 +101,23 @@ export default function SplitDetail() {
     }
   }
 
+  async function resendInvites() {
+    setResending(true);
+    try {
+      const result = await api(`/splits/${id}/invites`, { method: 'POST' });
+      notify(
+        result.sent ? `Invite email sent to ${result.sent} contact${result.sent === 1 ? '' : 's'}.` : 'No pending external contacts to invite.',
+        'info',
+        'Split-wise'
+      );
+      load(true);
+    } catch (err) {
+      notify(err.message, 'danger');
+    } finally {
+      setResending(false);
+    }
+  }
+
   if (loading) return <FullLoader label="Opening the shared bill…" />;
 
   if (error || !split) {
@@ -124,6 +142,7 @@ export default function SplitDetail() {
 
   const isOwner = split.role === 'owner';
   const mine = split.shares.find((share) => share.user_id === user?.id);
+  const pendingInvites = split.shares.filter((share) => !share.user_id && share.status === 'pending');
   const outstanding = Math.max(0, split.totals.member_total - split.totals.settled);
   const canCancel = isOwner && split.status === 'open' && split.totals.settled === 0;
 
@@ -139,6 +158,11 @@ export default function SplitDetail() {
               <Icon name="chevronLeft" size={15} />
               All splits
             </Link>
+            {isOwner && split.status === 'open' && pendingInvites.length > 0 && (
+              <button type="button" className="btn paper-ghost" onClick={resendInvites} disabled={resending}>
+                {resending ? <Spinner label="Sending" /> : <><Icon name="mail" size={15} /> Email invites</>}
+              </button>
+            )}
             {canCancel && (
               <button type="button" className="btn danger" onClick={() => setCancelOpen(true)}>
                 <Icon name="close" size={15} />
@@ -205,7 +229,8 @@ export default function SplitDetail() {
               <code>{split.share_link}</code>
             </div>
             <p className="tiny muted mt-8">
-              Anyone with this link sees the bill breakdown only — no emails, balances or account numbers.
+              Anyone with this link sees the bill breakdown only — no emails, balances or account numbers. Each external
+              member also gets a personal invite link with a secure “mark my share paid” action.
             </p>
           </Panel>
 
@@ -248,6 +273,24 @@ export default function SplitDetail() {
                     <StatusBadge kind="share" status={share.status} />
                   </div>
                   <div className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                    {split.status === 'open' && isOwner && share.status === 'pending' && share.invite_link && (
+                      <>
+                        <CopyButton value={share.invite_link} label="Copy invite" />
+                        <a
+                          className="btn sm paper-ghost"
+                          href={`https://wa.me/?text=${encodeURIComponent(
+                            `Hi ${share.contact_name}, ${split.owner?.name || 'I'} split "${split.title}" with you — your share is ${inr(
+                              share.amount
+                            )}. Mark it paid here: ${share.invite_link}`
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <Icon name="send" size={13} />
+                          WhatsApp
+                        </a>
+                      </>
+                    )}
                     {split.status === 'open' && isOwner && share.status === 'pending' && (
                       <button
                         type="button"

@@ -8,6 +8,8 @@ const { env } = require('../config/env');
 const riskEngine = require('./riskEngine');
 const otp = require('./otp.service');
 const mailer = require('./mailer');
+const { demoOtpCode } = require('./demoMode');
+const { claimForUser } = require('./split.service');
 const { deviceFingerprint } = require('../utils/crypto');
 const { emitToUser } = require('../sockets/emitter');
 const { ApiError } = require('../middleware/errorHandler');
@@ -213,6 +215,11 @@ async function login({ email, password }, ctx) {
 
   if (risk.level === 'allow') {
     await redis.del(failedKey(user.id));
+    try {
+      await claimForUser(user);
+    } catch (err) {
+      logger.error(`Split claim failed: ${err.message}`);
+    }
     const sessionId = await createSession(user, { ...ctx, fingerprint });
     const tokens = await issueTokens(user, sessionId);
     await LoginAttempt.create({
@@ -231,7 +238,8 @@ async function login({ email, password }, ctx) {
     };
   }
 
-  const code = await otp.issue(user.id);
+  const demoCode = demoOtpCode(user);
+  const code = demoCode ? await otp.setCode(user.id, demoCode) : await otp.issue(user.id);
   await redis.setex(
     `pending:${user.id}`,
     PENDING_LOGIN_TTL,
@@ -244,16 +252,20 @@ async function login({ email, password }, ctx) {
       fingerprint,
     })
   );
-  try {
-    await mailer.sendOtpEmail(user, code);
-  } catch (err) {
-    logger.error(`OTP email failed: ${err.message}`);
-  }
-  if (risk.level === 'otp_alert') {
+  if (demoCode) {
+    logger.info(`Demo verification code issued for ${user.email}`);
+  } else {
     try {
-      await mailer.sendRiskAlertEmail(user, risk.score);
+      await mailer.sendOtpEmail(user, code);
     } catch (err) {
-      logger.error(`Risk alert email failed: ${err.message}`);
+      logger.error(`OTP email failed: ${err.message}`);
+    }
+    if (risk.level === 'otp_alert') {
+      try {
+        await mailer.sendRiskAlertEmail(user, risk.score);
+      } catch (err) {
+        logger.error(`Risk alert email failed: ${err.message}`);
+      }
     }
   }
   await LoginAttempt.create({
@@ -266,9 +278,10 @@ async function login({ email, password }, ctx) {
 
   return {
     status: 'otp_required',
-    message: 'Verification code sent to your email',
+    message: demoCode ? 'Demo verification code is shown on screen' : 'Verification code sent to your email',
     email: maskEmail(user.email),
     risk: { score: risk.score, reasons: risk.reasons, level: risk.level },
+    demo_otp: demoCode || null,
   };
 }
 
@@ -302,6 +315,12 @@ async function verifyOtp({ email, code }, ctx) {
       trusted: true,
       last_used_at: new Date(),
     });
+  }
+
+  try {
+    await claimForUser(user);
+  } catch (err) {
+    logger.error(`Split claim failed: ${err.message}`);
   }
 
   const sessionId = await createSession(user, { ip: ctx.ip, userAgent: ctx.userAgent, fingerprint });

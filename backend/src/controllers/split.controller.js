@@ -59,4 +59,12 @@ async function cancel(req, res, next) {
   }
 }
 
-module.exports = { list, create, detail, byTransaction, markPaid, confirmShare, cancel };
+async function resendInvites(req, res, next) {
+  try {
+    res.json(await splitService.resendInvites(req.user.id, req.params.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { list, create, detail, byTransaction, markPaid, confirmShare, cancel, resendInvites };

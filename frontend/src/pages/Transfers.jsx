@@ -200,13 +200,22 @@ export default function Transfers() {
               <form onSubmit={confirm}>
                 <ErrorNote>{error}</ErrorNote>
                 <RiskSummary risk={challenge?.risk} />
-                <div className="notice" style={{ marginBottom: 14 }}>
-                  <Icon name="mail" size={14} />
-                  <span>
-                    A 6-digit confirmation code was sent to <strong>{challenge?.email}</strong>. In demo mode it is
-                    printed in the backend terminal — look for “confirmation code is …”.
-                  </span>
-                </div>
+                {challenge?.demo_otp ? (
+                  <div className="notice" style={{ marginBottom: 14 }}>
+                    <Icon name="mail" size={14} />
+                    <span>
+                      Demo account: use confirmation code <strong>{challenge.demo_otp}</strong>.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="notice" style={{ marginBottom: 14 }}>
+                    <Icon name="mail" size={14} />
+                    <span>
+                      A 6-digit confirmation code was sent to <strong>{challenge?.email}</strong>. If SMTP is not
+                      configured, it is printed in the backend terminal — look for “confirmation code is …”.
+                    </span>
+                  </div>
+                )}
                 <Field label="Confirmation code" htmlFor="transfer-code" required>
                   <input
                     id="transfer-code"

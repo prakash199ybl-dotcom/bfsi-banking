@@ -4,6 +4,7 @@ const { env } = require('../config/env');
 const { redis } = require('../config/redis');
 const logger = require('../utils/logger');
 const otpService = require('./otp.service');
+const { demoOtpCode } = require('./demoMode');
 const fraudService = require('./fraud.service');
 const beneficiaryService = require('./beneficiary.service');
 const notificationService = require('./notification.service');
@@ -232,19 +233,29 @@ async function initiate(userId, payload, ctx = {}) {
 
   if (risk.level === fraudService.LEVELS.CONFIRM) {
     await redis.setex(pendingKey(userId), PENDING_TTL, JSON.stringify(pending));
-    const code = await otpService.issue(userId, 'transfer');
-    await sendMail({
-      to: user.email,
-      subject: 'Confirm your transfer',
-      text: `Hi ${user.name},\n\nA transfer of ₹${amount.toLocaleString('en-IN')} to ${name} needs your confirmation.\n\nYour confirmation code is ${code}. It expires in ${Math.round(PENDING_TTL / 60)} minutes.\n\nIf this wasn't you, do not share this code and contact support.`,
-    });
-    logger.info(`Transfer challenge issued: user=${userId} amount=${amount} score=${risk.score}`);
+    const demoCode = demoOtpCode(user);
+    const code = demoCode
+      ? await otpService.setCode(userId, demoCode, 'transfer')
+      : await otpService.issue(userId, 'transfer');
+    if (demoCode) {
+      logger.info(`Demo confirmation code issued: user=${userId} amount=${amount}`);
+    } else {
+      await sendMail({
+        to: user.email,
+        subject: 'Confirm your transfer',
+        text: `Hi ${user.name},\n\nA transfer of ₹${amount.toLocaleString('en-IN')} to ${name} needs your confirmation.\n\nYour confirmation code is ${code}. It expires in ${Math.round(PENDING_TTL / 60)} minutes.\n\nIf this wasn't you, do not share this code and contact support.`,
+      });
+      logger.info(`Transfer challenge issued: user=${userId} amount=${amount} score=${risk.score}`);
+    }
     return {
       status: 'otp_required',
-      message: 'Extra verification required. A confirmation code was sent to your email.',
+      message: demoCode
+        ? 'Demo confirmation code is shown on screen.'
+        : 'Extra verification required. A confirmation code was sent to your email.',
       email: maskEmail(user.email),
       risk: { score: risk.score, reasons: risk.reasons, level: risk.level },
       expires_in: PENDING_TTL,
+      demo_otp: demoCode || null,
     };
   }
 

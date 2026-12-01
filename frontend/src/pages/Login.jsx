@@ -45,7 +45,12 @@ export default function Login() {
         navigate('/', { replace: true });
         return;
       }
-      setChallenge({ email: email.trim(), emailMasked: result.email, risk: result.risk });
+      setChallenge({
+        email: email.trim(),
+        emailMasked: result.email,
+        risk: result.risk,
+        demoOtp: result.demo_otp || '',
+      });
       notify(result.message || 'A verification code was sent to your email.', 'info', 'Extra verification');
     } catch (err) {
       setError(err.message);
@@ -137,11 +142,20 @@ export default function Login() {
                     placeholder="000000"
                   />
                 </Field>
-                <div className="notice" style={{ marginBottom: 14 }}>
-                  <span>
-                    Demo mode: the code is printed in the backend terminal — look for “verification code is …”.
-                  </span>
-                </div>
+                {challenge.demoOtp ? (
+                  <div className="notice" style={{ marginBottom: 14 }}>
+                    <span>
+                      Demo account: use verification code <strong>{challenge.demoOtp}</strong>.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="notice" style={{ marginBottom: 14 }}>
+                    <span>
+                      Check your email for the code. If SMTP is not configured, it is printed in the backend
+                      terminal — look for “verification code is …”.
+                    </span>
+                  </div>
+                )}
                 <button type="submit" className="btn paper-dark block" disabled={busy || code.length !== 6}>
                   {busy ? <Spinner label="Verifying" /> : 'Verify and continue'}
                 </button>

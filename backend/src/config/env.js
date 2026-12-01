@@ -20,6 +20,7 @@ const env = {
     refreshTtl: process.env.REFRESH_TOKEN_TTL || '7d',
   },
   otpTtlSeconds: Number(process.env.OTP_TTL_SECONDS || 300),
+  demoOtp: process.env.DEMO_OTP || '',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   publicAppUrl: process.env.PUBLIC_APP_URL || 'http://localhost:5173',
   smtp: {

@@ -8,6 +8,14 @@ import { Icon } from './icons';
 const round2 = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const splitEqually = (total, parts) => {
+  if (!Number.isInteger(parts) || parts < 1) return [];
+  const cents = Math.round(Number(total) * 100);
+  const base = Math.floor(cents / parts);
+  const extra = cents - base * parts;
+  return Array.from({ length: parts }, (_, index) => (base + (index < extra ? 1 : 0)) / 100);
+};
+
 let keySeq = 0;
 const blankMember = () => ({ key: ++keySeq, name: '', email: '', amount: '' });
 
@@ -16,7 +24,6 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [includeOwner, setIncludeOwner] = useState(true);
-  const [mode, setMode] = useState('equal');
   const [members, setMembers] = useState([blankMember()]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -26,7 +33,6 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
     setTitle(transaction ? transaction.description.slice(0, 140) : '');
     setNote('');
     setIncludeOwner(true);
-    setMode('equal');
     setMembers([blankMember()]);
     setError('');
     setBusy(false);
@@ -34,17 +40,10 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
 
   const total = round2(transaction?.amount || 0);
   const parts = members.length + (includeOwner ? 1 : 0);
-  const base = parts > 0 ? Math.floor((total * 100) / parts) / 100 : 0;
-  const remainder = round2(total - base * parts);
-  const equalOwnerShare = includeOwner ? round2(base + remainder) : 0;
-
-  const memberAmounts = members.map((_, index) => {
-    if (mode === 'custom') return round2(Number(members[index].amount) || 0);
-    if (includeOwner) return base;
-    return index === members.length - 1 ? round2(base + remainder) : base;
-  });
-  const customSum = round2(members.reduce((sum, member) => sum + (Number(member.amount) || 0), 0));
-  const ownerShare = mode === 'custom' ? round2(total - customSum) : equalOwnerShare;
+  const shares = splitEqually(total, parts);
+  const ownerShare = includeOwner ? shares[0] || 0 : 0;
+  const memberAmounts = includeOwner ? shares.slice(1) : shares;
+  const toCollect = round2(memberAmounts.reduce((sum, amount) => sum + amount, 0));
 
   function updateMember(key, field, value) {
     setMembers((list) => list.map((member) => (member.key === key ? { ...member, [field]: value } : member)));
@@ -66,15 +65,9 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
     for (const member of members) {
       if (!member.name.trim() || member.name.trim().length < 2) return 'Every member needs a name';
       if (!EMAIL.test(member.email.trim())) return `Add a valid email for ${member.name.trim() || 'each member'}`;
-      if (mode === 'custom' && !(Number(member.amount) > 0)) return 'Every custom share must be greater than zero';
     }
     const emails = members.map((member) => member.email.trim().toLowerCase());
     if (new Set(emails).size !== emails.length) return 'The same member was added twice';
-    if (mode === 'custom') {
-      if (customSum > total) return 'Member shares add up to more than the transaction';
-      if (includeOwner && ownerShare < 0.01) return 'Your own share is zero — leave yourself out instead';
-      if (!includeOwner && customSum !== total) return 'Custom shares must add up to the full amount when you are not included';
-    }
     return '';
   }
 
@@ -93,14 +86,13 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
         title: title.trim(),
         note: note.trim() || undefined,
         include_owner: includeOwner,
-        members: members.map((member, index) => ({
+        members: members.map((member) => ({
           name: member.name.trim(),
           email: member.email.trim().toLowerCase(),
-          ...(mode === 'custom' ? { amount: round2(Number(member.amount)) } : {}),
         })),
       };
       const result = await api('/splits', { method: 'POST', body: payload });
-      notify('Split created. Members will see their share right away.', 'info', 'Split-wise');
+      notify('App members see it now; external contacts get an invite email.', 'info', 'Split created');
       onCreated?.(result.split);
     } catch (err) {
       setError(err.message);
@@ -174,20 +166,13 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
             <input type="checkbox" checked={includeOwner} onChange={(event) => setIncludeOwner(event.target.checked)} />
             Include my own share in the split
           </label>
-          <div className="segmented" style={{ width: 190 }}>
-            <button type="button" className={mode === 'equal' ? 'active' : ''} onClick={() => setMode('equal')}>
-              Equal
-            </button>
-            <button type="button" className={mode === 'custom' ? 'active' : ''} onClick={() => setMode('custom')}>
-              Custom
-            </button>
-          </div>
+          <span className="tiny muted">Equal split · rounding adjusted by ₹0.01</span>
         </div>
 
         <div className="mini-label-row">
           <span>Name</span>
           <span>Email (invite)</span>
-          <span>Amount</span>
+          <span>Split</span>
           <span>Share</span>
           <span />
         </div>
@@ -206,17 +191,8 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
               placeholder="friend@email.com"
               onChange={(event) => updateMember(member.key, 'email', event.target.value)}
             />
-            <input
-              className="input"
-              type="number"
-              min="0"
-              step="0.01"
-              value={mode === 'custom' ? member.amount : ''}
-              placeholder={mode === 'custom' ? '0.00' : 'Auto'}
-              disabled={mode === 'equal'}
-              onChange={(event) => updateMember(member.key, 'amount', event.target.value)}
-            />
-            <span className="tiny muted nowrap">{inr(memberAmounts[index])}</span>
+            <span className="tiny muted nowrap">Auto</span>
+            <span className="tiny muted nowrap">{inr(memberAmounts[index] || 0)}</span>
             <button
               type="button"
               className="icon-btn paper"
@@ -254,7 +230,7 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
           </div>
           <div className="mini-stat">
             <div className="mini-label">To collect</div>
-            <div className="mini-value">{inr(mode === 'custom' ? customSum : total - equalOwnerShare)}</div>
+            <div className="mini-value">{inr(toCollect)}</div>
           </div>
         </div>
 
@@ -262,8 +238,8 @@ export default function SplitModal({ open, transaction, onClose, onCreated }) {
           <Icon name="info" size={14} />
 
           <span>
-            People with this app see the split in their Split-wise tab. External contacts get a read-only page with
-            the same breakdown — they pay you directly, and you confirm the settlement here.
+            App members see this in their Split-wise tab and can mark their share paid. External contacts get an
+            email with a personal link — they mark their share paid there, and you confirm the settlement here.
           </span>
         </div>
       </form>

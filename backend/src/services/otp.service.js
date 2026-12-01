@@ -16,11 +16,14 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-async function issue(userId, scope = 'login') {
-  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+async function setCode(userId, code, scope = 'login') {
   await redis.setex(otpKey(scope, userId), env.otpTtlSeconds, hashOtp(userId, code));
   await redis.del(triesKey(scope, userId));
   return code;
+}
+
+async function issue(userId, scope = 'login') {
+  return setCode(userId, String(crypto.randomInt(0, 1000000)).padStart(6, '0'), scope);
 }
 
 async function verify(userId, code, scope = 'login') {
@@ -44,4 +47,4 @@ async function verify(userId, code, scope = 'login') {
   return { ok: true };
 }
 
-module.exports = { issue, verify, MAX_TRIES };
+module.exports = { issue, setCode, verify, MAX_TRIES };

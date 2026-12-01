@@ -21,9 +21,11 @@ No real payments, credit or identity checks are involved. Everything runs on loc
 - Recurring and one-time scheduled transfers with pause/resume/cancel
 
 ### Split-wise
-- Split any debit equally or by custom amounts, with or without the payer's own share
-- Members who are app users are matched by email; external contacts get a read-only public link
-- Member marks their share paid → payer confirms → a simulated credit is posted under "Split Settlement"
+- Split any debit equally among members (Splitwise-style paise rounding), with or without the payer's own share
+- App members matched by email see it instantly; external contacts get an email invite with a personal secure link
+- Owner can copy or WhatsApp each invite link, or resend all pending invites
+- External members mark their share paid from the link without an account; the payer confirms and a simulated credit is posted under "Split Settlement"
+- Registering with the invited email auto-claims pending shares into that ledger after a verified sign-in
 - Cancel rules, per-member status and collection progress
 
 ### Trust and compliance
@@ -128,7 +130,7 @@ The frontend expects the API at `http://localhost:5000/api` by default.
 
 ## Demo accounts
 
-All passwords are `Demo@12345`.
+All passwords are `Demo@12345`. When `DEMO_OTP` is set (default `123456` in `.env.example` and `render.yaml`), these accounts skip email and accept that fixed code; new registrations still get a real emailed code.
 
 | Email | Role | Notes |
 | --- | --- | --- |
@@ -139,7 +141,7 @@ All passwords are `Demo@12345`.
 
 ## Suggested demo walkthrough
 
-1. Sign in as `prakash@demo.in`. A new device triggers email OTP; the code is printed in the backend terminal (`verification code is …`).
+1. Sign in as `prakash@demo.in`. A new device triggers OTP: demo accounts use the fixed `DEMO_OTP` (123456), and the screen shows it; accounts outside `@demo.in` get an emailed code (backend terminal when SMTP is unset).
 2. Show the dashboard, then open Transactions and split a debit. Copy the public link and open it in a private window — it shows the breakdown read-only.
 3. On the split page, mark a share paid, then confirm it as the payer. A "Split Settlement" credit appears in the ledger and the balance updates.
 4. Make a transfer to a new payee. Larger or unusual transfers trigger a confirmation code (`confirmation code is …` in the terminal); very high scores are blocked and raise an alert.
@@ -158,6 +160,7 @@ Key backend variables (see `backend/.env.example`):
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Token signing secrets |
 | `CORS_ORIGIN` | Allowed frontend origin |
 | `PUBLIC_APP_URL` | Base URL used when generating public split links |
+| `DEMO_OTP` | Fixed code for `@demo.in` accounts, and for everyone when SMTP is unset; empty means always random |
 | `SMTP_*`, `MAIL_FROM` | SMTP mailer; without it, development logs mail to the console |
 | `AML_STRUCTURING_LIMIT` | AML reporting threshold (default ₹50,000) |
 | `KYC_UNVERIFIED_TRANSFER_LIMIT` | Per-transfer cap before KYC (default ₹10,000) |
@@ -183,7 +186,7 @@ The repo ships `render.yaml` (Render Blueprint) and `frontend/vercel.json` (SPA 
 - Build: `npm install`
 - Start: `npm start`
 - Health check path: `/api/health`
-- Environment: `NODE_ENV=production`, DB credentials with `DB_SSL=true`, `REDIS_URL` (`rediss://…` from Upstash), JWT secrets, `CORS_ORIGIN` set to the Vercel URL, `PUBLIC_APP_URL` set to the Vercel URL, and SMTP if you want real email.
+- Environment: `NODE_ENV=production`, DB credentials with `DB_SSL=true`, `REDIS_URL` (`rediss://…` from Upstash), JWT secrets, `CORS_ORIGIN` and `PUBLIC_APP_URL` set to the frontend URL, `DEMO_OTP=123456` for the demo accounts, and SMTP (Brevo/Resend free tier) so new registrations receive real OTP email.
 - Run `npm run db:seed` once against the production database, or create data through the app.
 
 ### Frontend on Vercel

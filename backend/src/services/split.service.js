@@ -5,7 +5,10 @@ const { ApiError } = require('../middleware/errorHandler');
 const { env } = require('../config/env');
 const logger = require('../utils/logger');
 const notificationService = require('./notification.service');
+const { sendMail } = require('./mailer');
 const { emitToUser } = require('../sockets/emitter');
+const { signShare, verifyShareToken } = require('../utils/shareToken');
+const { splitEqually } = require('../utils/money');
 
 const { sequelize, Split, SplitShare, Transaction, Account, User } = models;
 
@@ -32,7 +35,7 @@ function shareLink(token) {
   return `${env.publicAppUrl.replace(/\/$/, '')}/split/${token}`;
 }
 
-function mapShare(share, { revealEmail }) {
+function mapShare(share, { revealEmail, publicToken }) {
   return {
     id: share.id,
     user_id: share.user_id,
@@ -41,6 +44,10 @@ function mapShare(share, { revealEmail }) {
     amount: Number(share.amount),
     status: share.status,
     is_app_user: Boolean(share.user_id),
+    invite_link:
+      revealEmail && !share.user_id && publicToken
+        ? `${shareLink(publicToken)}?share=${signShare(share.id)}`
+        : null,
     marked_paid_at: share.marked_paid_at,
     settled_at: share.settled_at,
     settlement_transaction_id: share.settlement_transaction_id,
@@ -102,7 +109,9 @@ function mapSplit(split, viewerId) {
           created_at: split.Transaction.createdAt,
         }
       : null,
-    shares: shares.map((share) => mapShare(share, { revealEmail: isOwner })),
+    shares: shares.map((share) =>
+      mapShare(share, { revealEmail: isOwner, publicToken: split.public_token })
+    ),
     totals: mapTotals(shares),
     created_at: split.createdAt,
     updated_at: split.updatedAt,
@@ -124,6 +133,22 @@ function emitSplitUpdate(split, action) {
   for (const userId of recipients) {
     emitToUser(userId, 'split:updated', { split_id: split.id, status: split.status, action });
   }
+}
+
+function inviteUrl(publicToken, shareId) {
+  return `${shareLink(publicToken)}?share=${signShare(shareId)}`;
+}
+
+async function sendInviteForShare({ split, share, owner, publicToken }) {
+  if (!share.contact_email) return;
+  const link = inviteUrl(publicToken, share.id);
+  await sendMail({
+    to: share.contact_email,
+    subject: `${owner.name} split "${split.title}" with you`,
+    text: `Hi ${share.contact_name},\n\n${owner.name} paid ₹${Number(split.total_amount).toLocaleString('en-IN')} and split "${split.title}" with you. Your share is ₹${Number(share.amount).toLocaleString('en-IN')}.${
+      split.note ? `\n\nNote: ${split.note}` : ''
+    }\n\nView the bill and mark your share as paid:\n${link}\n\nNo account is needed. If you create one with this email address, the split will appear in your app.\n`,
+  });
 }
 
 async function create(userId, payload) {
@@ -201,15 +226,13 @@ async function create(userId, payload) {
     }
   } else {
     const parts = resolved.length + (includeOwner ? 1 : 0);
-    const base = Math.floor((total * 100) / parts) / 100;
-    if (base <= 0) throw new ApiError(400, 'This amount is too small to split among so many people');
-    const remainder = round2(total - base * parts);
-    for (let index = 0; index < resolved.length; index += 1) amounts.push(base);
-    if (includeOwner) {
-      ownerShare = round2(base + remainder);
-    } else {
-      amounts[amounts.length - 1] = round2(base + remainder);
+    const shares = splitEqually(total, parts);
+    if (!shares.length || shares[0] <= 0) {
+      throw new ApiError(400, 'This amount is too small to split among so many people');
     }
+    const memberShares = includeOwner ? shares.slice(1) : shares;
+    for (const amount of memberShares) amounts.push(amount);
+    ownerShare = includeOwner ? shares[0] : 0;
   }
 
   const publicToken = crypto.randomBytes(24).toString('hex');
@@ -268,6 +291,15 @@ async function create(userId, payload) {
       },
     });
     emitToUser(share.user_id, 'split:updated', { split_id: created.id, status: 'open', action: 'created' });
+  }
+
+  for (const share of shareRows) {
+    if (share.user_id) continue;
+    try {
+      await sendInviteForShare({ split: created, share, owner, publicToken });
+    } catch (err) {
+      logger.error(`Split invite email failed for ${share.contact_email}: ${err.message}`);
+    }
   }
 
   logger.info(`Split ${created.id} created by ${userId} for transaction ${tx.id} (${resolved.length} members)`);
@@ -487,19 +519,40 @@ async function cancel(userId, splitId) {
   return mapSplit(split, userId);
 }
 
-async function publicShow(token) {
+async function publicShow(token, { shareToken } = {}) {
   if (!PUBLIC_TOKEN_PATTERN.test(String(token))) throw new ApiError(404, 'Split not found');
   const split = await Split.findOne({
     where: { public_token: String(token) },
     include: [
       { model: User, as: 'Owner', attributes: ['id', 'name'] },
-      { model: SplitShare, as: 'shares', attributes: ['id', 'contact_name', 'amount', 'status', 'user_id'] },
+      {
+        model: SplitShare,
+        as: 'shares',
+        attributes: ['id', 'contact_name', 'contact_email', 'amount', 'status', 'user_id'],
+      },
       { model: Transaction, attributes: ['description', 'amount', 'createdAt'] },
     ],
   });
   if (!split) throw new ApiError(404, 'Split not found');
 
   const shares = split.shares || [];
+  let viewer = null;
+  if (shareToken) {
+    const shareId = verifyShareToken(shareToken);
+    const share = shareId ? shares.find((item) => item.id === shareId) : null;
+    if (share) {
+      viewer = {
+        share_id: share.id,
+        name: share.contact_name,
+        email_masked: maskEmail(share.contact_email),
+        amount: Number(share.amount),
+        status: share.status,
+        is_app_user: Boolean(share.user_id),
+        can_mark_paid: split.status === 'open' && share.status === 'pending' && !share.user_id,
+      };
+    }
+  }
+
   return {
     title: split.title,
     note: split.note,
@@ -519,10 +572,93 @@ async function publicShow(token) {
       amount: Number(share.amount),
       status: share.status,
       is_app_user: Boolean(share.user_id),
+      you: Boolean(viewer && share.id === viewer.share_id),
     })),
     totals: mapTotals(shares),
+    viewer,
     created_at: split.createdAt,
   };
+}
+
+async function markPaidByToken(publicToken, shareToken) {
+  if (!PUBLIC_TOKEN_PATTERN.test(String(publicToken))) throw new ApiError(404, 'Split not found');
+  const shareId = verifyShareToken(shareToken);
+  if (!shareId) throw new ApiError(400, 'This invite link is not valid');
+
+  const split = await Split.findOne({ where: { public_token: String(publicToken) }, include: INCLUDE });
+  if (!split) throw new ApiError(404, 'Split not found');
+  if (split.status !== 'open') throw new ApiError(409, 'This split is closed');
+
+  const share = (split.shares || []).find((item) => item.id === shareId);
+  if (!share) throw new ApiError(404, 'Share not found');
+  if (share.user_id) throw new ApiError(409, 'Sign in to update your share');
+  if (share.status === 'settled') throw new ApiError(409, 'This share is already settled');
+  if (share.status === 'marked_paid') throw new ApiError(409, 'This share is already marked as paid');
+
+  await share.update({ status: 'marked_paid', marked_paid_at: new Date() });
+
+  await notificationService.push({
+    userId: split.owner_user_id,
+    type: 'split',
+    title: 'Share marked as paid',
+    body: `${share.contact_name} marked ₹${Number(share.amount).toLocaleString('en-IN')} as paid for "${split.title}" from the invite link. Confirm once the money reaches you.`,
+    metadata: { split_id: split.id, share_id: share.id, amount: Number(share.amount) },
+  });
+
+  const hydrated = await Split.findByPk(split.id, { include: INCLUDE });
+  emitSplitUpdate(hydrated, 'share_marked_paid');
+  logger.info(`Split ${split.id} share ${share.id} marked paid from invite link`);
+  return publicShow(publicToken, { shareToken });
+}
+
+async function resendInvites(userId, splitId) {
+  const split = await loadSplit(splitId);
+  if (split.owner_user_id !== userId) throw new ApiError(404, 'Split not found');
+  if (split.status !== 'open') throw new ApiError(409, 'This split is closed');
+
+  const owner = await User.findByPk(userId);
+  let sent = 0;
+  for (const share of split.shares || []) {
+    if (share.user_id || share.status !== 'pending') continue;
+    try {
+      await sendInviteForShare({ split, share, owner, publicToken: split.public_token });
+      sent += 1;
+    } catch (err) {
+      logger.error(`Split invite email failed for ${share.contact_email}: ${err.message}`);
+    }
+  }
+  return { sent };
+}
+
+async function claimForUser(user) {
+  const email = String(user.email || '').toLowerCase();
+  if (!email) return 0;
+
+  const rows = await SplitShare.findAll({
+    where: { user_id: null, contact_email: { [Op.iLike]: email } },
+    include: [{ model: Split }],
+  });
+
+  let claimed = 0;
+  for (const share of rows) {
+    if (!share.Split) continue;
+    await share.update({ user_id: user.id });
+    claimed += 1;
+    await notificationService.push({
+      userId: user.id,
+      type: 'split',
+      title: 'Split added to your account',
+      body: `You were added to "${share.Split.title}". Your share is ₹${Number(share.amount).toLocaleString('en-IN')}.`,
+      metadata: { split_id: share.Split.id, share_id: share.id, amount: Number(share.amount) },
+    });
+    emitToUser(user.id, 'split:updated', {
+      split_id: share.Split.id,
+      status: share.Split.status,
+      action: 'claimed',
+    });
+  }
+  if (claimed) logger.info(`Claimed ${claimed} split share(s) for ${email}`);
+  return claimed;
 }
 
 module.exports = {
@@ -534,5 +670,8 @@ module.exports = {
   confirmShare,
   cancel,
   publicShow,
+  markPaidByToken,
+  resendInvites,
+  claimForUser,
   mapSplit,
 };
