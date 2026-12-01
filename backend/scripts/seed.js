@@ -107,6 +107,7 @@ function buildStatement(accountId, { salary, salaryDescription }) {
 
 async function main() {
   await sequelize.authenticate();
+  await sequelize.sync();
 
   const existing = await User.findOne({ where: { email: SEED_EMAILS[0] } });
   if (existing && !force) {
