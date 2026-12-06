@@ -1,0 +1,233 @@
+<svg width="1440" height="1352" viewBox="0 0 1440 1352" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#C9A24B"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="1352" fill="#F7F2E7"/>
+
+  <!-- HEADER -->
+  <text x="40" y="52" font-size="13" font-weight="700" fill="#14504B" letter-spacing="3.5">BFSI LEDGER · DEMO BANKING APP</text>
+  <text x="40" y="106" font-size="46" font-weight="700" fill="#16261F">API Security Architecture</text>
+  <text x="40" y="142" font-size="15" fill="#5F6E64">Every request passes five security layers before money moves — and every decision is written to a table you can audit.</text>
+  <rect x="40" y="158" width="1360" height="36" rx="18" fill="#14504B"/>
+  <text x="720" y="182" font-size="14" font-weight="600" fill="#F7F2E7" text-anchor="middle">Authentication  ·  Authorization  ·  Rate Limiting  ·  Input Validation  ·  Fraud &amp; Threat Protection</text>
+
+  <!-- 01 CLIENTS -->
+  <text x="40" y="220" font-size="12" font-weight="700" fill="#C9A24B" letter-spacing="2.5">01   CLIENTS</text>
+
+  <rect x="40" y="232" width="310" height="86" rx="10" fill="#FFFDF6" stroke="#D9CDB6"/>
+  <rect x="58" y="248" width="24" height="24" rx="6" fill="#14504B"/>
+  <text x="70" y="265" font-size="11" font-weight="700" fill="#F7F2E7" text-anchor="middle">W</text>
+  <text x="94" y="266" font-size="15" font-weight="700" fill="#16261F">Web SPA</text>
+  <text x="58" y="294" font-size="12" fill="#5F6E64">React 18 · Vite 6 · route guards</text>
+
+  <rect x="390" y="232" width="310" height="86" rx="10" fill="#FFFDF6" stroke="#D9CDB6"/>
+  <rect x="408" y="248" width="24" height="24" rx="6" fill="#14504B"/>
+  <text x="420" y="265" font-size="11" font-weight="700" fill="#F7F2E7" text-anchor="middle">M</text>
+  <text x="444" y="266" font-size="15" font-weight="700" fill="#16261F">Mobile browser</text>
+  <text x="408" y="294" font-size="12" fill="#5F6E64">Same build, responsive layout</text>
+
+  <rect x="740" y="232" width="310" height="86" rx="10" fill="#FFFDF6" stroke="#C9A24B" stroke-width="2"/>
+  <rect x="758" y="248" width="24" height="24" rx="6" fill="#C9A24B"/>
+  <text x="770" y="265" font-size="11" font-weight="700" fill="#16261F" text-anchor="middle">G</text>
+  <text x="794" y="266" font-size="15" font-weight="700" fill="#16261F">Public split page</text>
+  <text x="758" y="294" font-size="12" fill="#5F6E64">Guest · HMAC token · no login</text>
+
+  <rect x="1090" y="232" width="310" height="86" rx="10" fill="#FFFDF6" stroke="#D9CDB6"/>
+  <rect x="1108" y="248" width="24" height="24" rx="6" fill="#14504B"/>
+  <text x="1120" y="265" font-size="11" font-weight="700" fill="#F7F2E7" text-anchor="middle">S</text>
+  <text x="1144" y="266" font-size="15" font-weight="700" fill="#16261F">Realtime client</text>
+  <text x="1108" y="294" font-size="12" fill="#5F6E64">Socket.IO · JWT handshake</text>
+
+  <!-- bus -->
+  <path d="M195,318 L195,331 M545,318 L545,331 M895,318 L895,331 M1245,318 L1245,331" stroke="#C9A24B" stroke-width="2"/>
+  <path d="M195,331 L1245,331" stroke="#C9A24B" stroke-width="2"/>
+  <path d="M720,331 L720,344" stroke="#C9A24B" stroke-width="2" marker-end="url(#arw)"/>
+
+  <!-- INTERNET + THREATS -->
+  <rect x="520" y="350" width="400" height="56" rx="28" fill="#E4EDE8" stroke="#14504B" stroke-dasharray="6 4"/>
+  <text x="720" y="374" font-size="15" font-weight="700" fill="#14504B" text-anchor="middle">INTERNET</text>
+  <text x="720" y="393" font-size="11" fill="#5F6E64" text-anchor="middle">HTTPS for REST · WSS for socket events</text>
+
+  <rect x="1000" y="342" width="400" height="72" rx="10" fill="#F7ECE6" stroke="#8C3A32" stroke-dasharray="6 4"/>
+  <text x="1020" y="366" font-size="12" font-weight="700" fill="#8C3A32" letter-spacing="1.5">THREAT ACTORS</text>
+  <text x="1020" y="386" font-size="11" fill="#6B4A46">credential stuffing · OTP brute force · token replay</text>
+  <text x="1020" y="402" font-size="11" fill="#6B4A46">amount tampering · link guessing · scripted sends</text>
+  <path d="M996,378 L932,378" stroke="#8C3A32" stroke-width="2" marker-end="url(#arw)"/>
+
+  <path d="M720,410 L720,424" stroke="#C9A24B" stroke-width="2" marker-end="url(#arw)"/>
+
+  <!-- GATEWAY -->
+  <rect x="40" y="430" width="1360" height="112" rx="10" fill="#FFFDF6" stroke="#14504B" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="40" y="430" width="196" height="112" rx="10" fill="#14504B"/>
+  <text x="62" y="474" font-size="12" font-weight="700" fill="#C9A24B" letter-spacing="1.5">API GATEWAY</text>
+  <text x="62" y="494" font-size="13" font-weight="700" fill="#F7F2E7">Express 4 edge</text>
+  <text x="62" y="514" font-size="11" fill="#A8BAAF">every request, in order</text>
+
+  <rect x="264" y="452" width="170" height="68" rx="8" fill="#F2EBDC"/>
+  <text x="278" y="476" font-size="12.5" font-weight="700" fill="#16261F">helmet()</text>
+  <text x="278" y="496" font-size="10.5" fill="#5F6E64">security headers</text>
+
+  <rect x="446" y="452" width="170" height="68" rx="8" fill="#F2EBDC"/>
+  <text x="460" y="476" font-size="12.5" font-weight="700" fill="#16261F">CORS pin</text>
+  <text x="460" y="496" font-size="10.5" fill="#5F6E64">exactly one origin</text>
+
+  <rect x="628" y="452" width="170" height="68" rx="8" fill="#F2EBDC"/>
+  <text x="642" y="476" font-size="12.5" font-weight="700" fill="#16261F">Body limit</text>
+  <text x="642" y="496" font-size="10.5" fill="#5F6E64">1 MB JSON cap</text>
+
+  <rect x="810" y="452" width="170" height="68" rx="8" fill="#F2EBDC"/>
+  <text x="824" y="476" font-size="12.5" font-weight="700" fill="#16261F">Rate limiter</text>
+  <text x="824" y="496" font-size="10.5" fill="#5F6E64">login + OTP routes</text>
+
+  <rect x="992" y="452" width="170" height="68" rx="8" fill="#F2EBDC"/>
+  <text x="1006" y="476" font-size="12.5" font-weight="700" fill="#16261F">Joi validation</text>
+  <text x="1006" y="496" font-size="10.5" fill="#5F6E64">schema per route</text>
+
+  <rect x="1174" y="452" width="170" height="68" rx="8" fill="#F2EBDC"/>
+  <text x="1188" y="476" font-size="12.5" font-weight="700" fill="#16261F">Error handler</text>
+  <text x="1188" y="496" font-size="10.5" fill="#5F6E64">typed status codes</text>
+
+  <path d="M720,542 L720,562" stroke="#C9A24B" stroke-width="2" marker-end="url(#arw)"/>
+
+  <!-- 02 SECURITY LAYERS -->
+  <text x="40" y="586" font-size="12" font-weight="700" fill="#C9A24B" letter-spacing="2.5">02   API SECURITY LAYERS</text>
+
+  <!-- LAYER 1 -->
+  <g transform="translate(40,600)">
+    <rect x="0" y="0" width="256" height="300" rx="10" fill="#FFFDF6" stroke="#14504B" stroke-dasharray="7 4"/>
+    <circle cx="30" cy="34" r="15" fill="#14504B"/>
+    <text x="30" y="39" font-size="12" font-weight="700" fill="#F7F2E7" text-anchor="middle">1</text>
+    <text x="54" y="30" font-size="15.5" font-weight="700" fill="#16261F">Authentication</text>
+    <text x="54" y="48" font-size="10.5" font-style="italic" fill="#5F6E64">Who are you?</text>
+    <line x1="16" y1="64" x2="240" y2="64" stroke="#D9CDB6"/>
+    <circle cx="24" cy="88" r="3" fill="#C9A24B"/><text x="36" y="92" font-size="13" fill="#3D4E45">bcrypt cost 12 passwords</text>
+    <circle cx="24" cy="124" r="3" fill="#C9A24B"/><text x="36" y="128" font-size="13" fill="#3D4E45">Access JWT 15 minutes</text>
+    <circle cx="24" cy="160" r="3" fill="#C9A24B"/><text x="36" y="164" font-size="13" fill="#3D4E45">Refresh 7 days, rotating</text>
+    <circle cx="24" cy="196" r="3" fill="#C9A24B"/><text x="36" y="200" font-size="13" fill="#3D4E45">Email OTP hashed, 5 tries</text>
+    <circle cx="24" cy="232" r="3" fill="#C9A24B"/><text x="36" y="236" font-size="13" fill="#3D4E45">Device fingerprint on login</text>
+  </g>
+
+  <!-- LAYER 2 -->
+  <g transform="translate(316,600)">
+    <rect x="0" y="0" width="256" height="300" rx="10" fill="#FFFDF6" stroke="#14504B" stroke-dasharray="7 4"/>
+    <circle cx="30" cy="34" r="15" fill="#14504B"/>
+    <text x="30" y="39" font-size="12" font-weight="700" fill="#F7F2E7" text-anchor="middle">2</text>
+    <text x="54" y="30" font-size="15.5" font-weight="700" fill="#16261F">Authorization</text>
+    <text x="54" y="48" font-size="10.5" font-style="italic" fill="#5F6E64">What can you do?</text>
+    <line x1="16" y1="64" x2="240" y2="64" stroke="#D9CDB6"/>
+    <circle cx="24" cy="88" r="3" fill="#C9A24B"/><text x="36" y="92" font-size="13" fill="#3D4E45">requireAuth on all /api</text>
+    <circle cx="24" cy="124" r="3" fill="#C9A24B"/><text x="36" y="128" font-size="13" fill="#3D4E45">Owner-only account access</text>
+    <circle cx="24" cy="160" r="3" fill="#C9A24B"/><text x="36" y="164" font-size="13" fill="#3D4E45">Split: owner or payer only</text>
+    <circle cx="24" cy="196" r="3" fill="#C9A24B"/><text x="36" y="200" font-size="13" fill="#3D4E45">Public: split link routes</text>
+    <circle cx="24" cy="232" r="3" fill="#C9A24B"/><text x="36" y="236" font-size="13" fill="#3D4E45">IDs checked, never trusted</text>
+  </g>
+
+  <!-- LAYER 3 -->
+  <g transform="translate(592,600)">
+    <rect x="0" y="0" width="256" height="300" rx="10" fill="#FFFDF6" stroke="#14504B" stroke-dasharray="7 4"/>
+    <circle cx="30" cy="34" r="15" fill="#14504B"/>
+    <text x="30" y="39" font-size="12" font-weight="700" fill="#F7F2E7" text-anchor="middle">3</text>
+    <text x="54" y="30" font-size="15.5" font-weight="700" fill="#16261F">Rate Limiting</text>
+    <text x="54" y="48" font-size="10.5" font-style="italic" fill="#5F6E64">Prevent abuse</text>
+    <line x1="16" y1="64" x2="240" y2="64" stroke="#D9CDB6"/>
+    <circle cx="24" cy="88" r="3" fill="#C9A24B"/><text x="36" y="92" font-size="13" fill="#3D4E45">Login 5 per 15 minutes</text>
+    <circle cx="24" cy="124" r="3" fill="#C9A24B"/><text x="36" y="128" font-size="13" fill="#3D4E45">OTP 10 per 10 minutes</text>
+    <circle cx="24" cy="160" r="3" fill="#C9A24B"/><text x="36" y="164" font-size="13" fill="#3D4E45">429 with Retry-After</text>
+    <circle cx="24" cy="196" r="3" fill="#C9A24B"/><text x="36" y="200" font-size="13" fill="#3D4E45">Redis counters per IP</text>
+    <circle cx="24" cy="232" r="3" fill="#C9A24B"/><text x="36" y="236" font-size="13" fill="#3D4E45">Proxy-aware client IP</text>
+  </g>
+
+  <!-- LAYER 4 -->
+  <g transform="translate(868,600)">
+    <rect x="0" y="0" width="256" height="300" rx="10" fill="#FFFDF6" stroke="#14504B" stroke-dasharray="7 4"/>
+    <circle cx="30" cy="34" r="15" fill="#14504B"/>
+    <text x="30" y="39" font-size="12" font-weight="700" fill="#F7F2E7" text-anchor="middle">4</text>
+    <text x="54" y="30" font-size="15.5" font-weight="700" fill="#16261F">Input Validation</text>
+    <text x="54" y="48" font-size="10.5" font-style="italic" fill="#5F6E64">Trust no input</text>
+    <line x1="16" y1="64" x2="240" y2="64" stroke="#D9CDB6"/>
+    <circle cx="24" cy="88" r="3" fill="#C9A24B"/><text x="36" y="92" font-size="13" fill="#3D4E45">Joi schema on every body</text>
+    <circle cx="24" cy="124" r="3" fill="#C9A24B"/><text x="36" y="128" font-size="13" fill="#3D4E45">Sequelize binds, no raw SQL</text>
+    <circle cx="24" cy="160" r="3" fill="#C9A24B"/><text x="36" y="164" font-size="13" fill="#3D4E45">Amount &gt; 0, rounded round2()</text>
+    <circle cx="24" cy="196" r="3" fill="#C9A24B"/><text x="36" y="200" font-size="13" fill="#3D4E45">Enum-guarded statuses</text>
+    <circle cx="24" cy="232" r="3" fill="#C9A24B"/><text x="36" y="236" font-size="13" fill="#3D4E45">UUID params validated</text>
+  </g>
+
+  <!-- LAYER 5 -->
+  <g transform="translate(1144,600)">
+    <rect x="0" y="0" width="256" height="300" rx="10" fill="#FFFDF6" stroke="#C9A24B" stroke-width="2" stroke-dasharray="7 4"/>
+    <circle cx="30" cy="34" r="15" fill="#C9A24B"/>
+    <text x="30" y="39" font-size="12" font-weight="700" fill="#16261F" text-anchor="middle">5</text>
+    <text x="54" y="30" font-size="15.5" font-weight="700" fill="#16261F">Threat Protection</text>
+    <text x="54" y="48" font-size="10.5" font-style="italic" fill="#5F6E64">Stop attacks</text>
+    <line x1="16" y1="64" x2="240" y2="64" stroke="#D9CDB6"/>
+    <circle cx="24" cy="88" r="3" fill="#C9A24B"/><text x="36" y="92" font-size="13" fill="#3D4E45">Risk engine 0–100 bands</text>
+    <circle cx="24" cy="124" r="3" fill="#C9A24B"/><text x="36" y="128" font-size="13" fill="#3D4E45">Fraud engine 0–100 bands</text>
+    <circle cx="24" cy="160" r="3" fill="#C9A24B"/><text x="36" y="164" font-size="13" fill="#3D4E45">AML: large, structuring</text>
+    <circle cx="24" cy="196" r="3" fill="#C9A24B"/><text x="36" y="200" font-size="13" fill="#3D4E45">HMAC split share tokens</text>
+    <circle cx="24" cy="232" r="3" fill="#C9A24B"/><text x="36" y="236" font-size="13" fill="#3D4E45">409 on double split</text>
+  </g>
+
+  <path d="M720,904 L720,924" stroke="#C9A24B" stroke-width="2" marker-end="url(#arw)"/>
+
+  <!-- 03 BACKEND -->
+  <text x="40" y="948" font-size="12" font-weight="700" fill="#C9A24B" letter-spacing="2.5">03   BACKEND SERVICES</text>
+
+  <rect x="40" y="962" width="1360" height="104" rx="10" fill="#FFFDF6" stroke="#D9CDB6"/>
+  <rect x="56" y="980" width="248" height="70" rx="8" fill="#F2EBDC"/>
+  <text x="72" y="1008" font-size="13.5" font-weight="700" fill="#16261F">PostgreSQL 17</text>
+  <text x="72" y="1030" font-size="11" fill="#5F6E64">ledger · 12 tables</text>
+
+  <rect x="326" y="980" width="248" height="70" rx="8" fill="#F2EBDC"/>
+  <text x="342" y="1008" font-size="13.5" font-weight="700" fill="#16261F">Redis</text>
+  <text x="342" y="1030" font-size="11" fill="#5F6E64">sessions · OTP · counters</text>
+
+  <rect x="596" y="980" width="248" height="70" rx="8" fill="#F2EBDC"/>
+  <text x="612" y="1008" font-size="13.5" font-weight="700" fill="#16261F">SMTP (Brevo)</text>
+  <text x="612" y="1030" font-size="11" fill="#5F6E64">OTP mail · split invites</text>
+
+  <rect x="866" y="980" width="248" height="70" rx="8" fill="#F2EBDC"/>
+  <text x="882" y="1008" font-size="13.5" font-weight="700" fill="#16261F">Socket.IO</text>
+  <text x="882" y="1030" font-size="11" fill="#5F6E64">room user:{id} only</text>
+
+  <rect x="1136" y="980" width="248" height="70" rx="8" fill="#F2EBDC"/>
+  <text x="1152" y="1008" font-size="13.5" font-weight="700" fill="#16261F">Scheduler</text>
+  <text x="1152" y="1030" font-size="11" fill="#5F6E64">scheduled transfers</text>
+
+  <!-- 04 MONITORING -->
+  <rect x="40" y="1090" width="660" height="210" rx="10" fill="#FFFDF6" stroke="#D9CDB6"/>
+  <text x="64" y="1120" font-size="12" font-weight="700" fill="#C9A24B" letter-spacing="2.5">04   MONITORING &amp; AUDIT</text>
+
+  <text x="64" y="1158" font-size="13" font-weight="700" fill="#14504B" font-family="Consolas, monospace">login_attempts</text>
+  <text x="230" y="1158" font-size="12" fill="#3D4E45">email, IP, score, outcome for every try</text>
+
+  <text x="64" y="1194" font-size="13" font-weight="700" fill="#14504B" font-family="Consolas, monospace">aml_alerts</text>
+  <text x="230" y="1194" font-size="12" fill="#3D4E45">large, structuring, high-velocity movement</text>
+
+  <text x="64" y="1230" font-size="13" font-weight="700" fill="#14504B" font-family="Consolas, monospace">fraud blocks</text>
+  <text x="230" y="1230" font-size="12" fill="#3D4E45">score 70+ stops the send, both sides told</text>
+
+  <text x="64" y="1266" font-size="13" font-weight="700" fill="#14504B" font-family="Consolas, monospace">GET /api/health</text>
+  <text x="230" y="1266" font-size="12" fill="#3D4E45">uptime probe used by the host</text>
+
+  <!-- KEY BENEFITS -->
+  <rect x="720" y="1090" width="680" height="210" rx="10" fill="#14504B"/>
+  <text x="750" y="1122" font-size="12" font-weight="700" fill="#C9A24B" letter-spacing="2.5">KEY BENEFITS</text>
+
+  <circle cx="756" cy="1150" r="3" fill="#C9A24B"/><text x="768" y="1154" font-size="13" fill="#E9F0EC">Verified identity on every login</text>
+  <circle cx="756" cy="1186" r="3" fill="#C9A24B"/><text x="768" y="1190" font-size="13" fill="#E9F0EC">Abuse-resistant OTP and limits</text>
+  <circle cx="756" cy="1222" r="3" fill="#C9A24B"/><text x="768" y="1226" font-size="13" fill="#E9F0EC">Fraud checks before money moves</text>
+  <circle cx="756" cy="1258" r="3" fill="#C9A24B"/><text x="768" y="1262" font-size="13" fill="#E9F0EC">Revocable, unguessable share links</text>
+
+  <circle cx="1050" cy="1150" r="3" fill="#C9A24B"/><text x="1062" y="1154" font-size="13" fill="#E9F0EC">Audit trail for every attempt</text>
+  <circle cx="1050" cy="1186" r="3" fill="#C9A24B"/><text x="1062" y="1190" font-size="13" fill="#E9F0EC">Guest pay without an account</text>
+  <circle cx="1050" cy="1222" r="3" fill="#C9A24B"/><text x="1062" y="1226" font-size="13" fill="#E9F0EC">No secret ever reaches the browser</text>
+  <circle cx="1050" cy="1258" r="3" fill="#C9A24B"/><text x="1062" y="1262" font-size="13" fill="#E9F0EC">Runs on free tiers end to end</text>
+
+  <!-- FOOTER -->
+  <line x1="40" y1="1318" x2="1400" y2="1318" stroke="#D9CDB6"/>
+  <text x="40" y="1338" font-size="11" fill="#5F6E64">BFSI Ledger · simulated money · portfolio project</text>
+  <text x="1400" y="1338" font-size="11" fill="#5F6E64" text-anchor="end">docs/api-security-architecture.svg</text>
+</svg>
