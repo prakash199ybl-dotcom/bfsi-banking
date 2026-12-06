@@ -1,6 +1,7 @@
 node_modules/
 .env
 .env.local
+.env.deploy
 uploads/
 dist/
 build/
