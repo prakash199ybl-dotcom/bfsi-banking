@@ -3,6 +3,10 @@
   command = "npm run build"
   publish = "dist"
 
+[build.environment]
+  NODE_VERSION = "22"
+
+# SPA fallback: /split/:token and every other route must serve index.html on refresh
 [[redirects]]
   from = "/*"
   to = "/index.html"
