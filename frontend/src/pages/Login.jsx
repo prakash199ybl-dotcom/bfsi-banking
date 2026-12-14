@@ -26,6 +26,7 @@ export default function Login() {
   const [challenge, setChallenge] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const isTotp = challenge?.method === 'totp';
 
   if (user) return <Navigate to="/" replace />;
 
@@ -48,9 +49,12 @@ export default function Login() {
       setChallenge({
         email: email.trim(),
         emailMasked: result.email,
+        method: result.method || 'email',
         risk: result.risk,
         demoOtp: result.demo_otp || '',
       });
+      setCode('');
+      setError('');
       notify(result.message || 'A verification code was sent to your email.', 'info', 'Extra verification');
     } catch (err) {
       setError(err.message);
@@ -120,32 +124,54 @@ export default function Login() {
 
           {challenge ? (
             <>
-              <h2>Verify it&apos;s you</h2>
-              <p className="sub">
-                Your sign-in scored high on risk. Enter the 6-digit code sent to{' '}
-                <span className="otp-email">{challenge.emailMasked || challenge.email}</span>.
-              </p>
+              <h2>{isTotp ? 'Two-factor check' : "Verify it's you"}</h2>
+              {isTotp ? (
+                <p className="sub">
+                  Your sign-in scored high on risk. Enter the 6-digit code from your authenticator app, or one of your
+                  recovery codes.
+                </p>
+              ) : (
+                <p className="sub">
+                  Your sign-in scored high on risk. Enter the 6-digit code sent to{' '}
+                  <span className="otp-email">{challenge.emailMasked || challenge.email}</span>.
+                </p>
+              )}
 
               <RiskSummary risk={challenge.risk} />
 
               <form onSubmit={submitOtp}>
                 <ErrorNote>{error}</ErrorNote>
-                <Field label="Verification code" htmlFor="otp" required>
+                <Field label={isTotp ? 'Authenticator or recovery code' : 'Verification code'} htmlFor="otp" required>
                   <input
                     id="otp"
-                    className="input code-input"
-                    inputMode="numeric"
+                    className={`input code-input ${isTotp ? 'wide-code' : ''}`}
+                    inputMode={isTotp ? 'text' : 'numeric'}
                     autoComplete="one-time-code"
-                    maxLength={6}
+                    maxLength={isTotp ? 11 : 6}
                     value={code}
-                    onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                    onChange={(event) => {
+                      const raw = event.target.value.toUpperCase();
+                      if (isTotp) {
+                        setCode(raw.replace(/[^A-Z0-9-]/g, '').slice(0, 11));
+                      } else {
+                        setCode(raw.replace(/\D/g, '').slice(0, 6));
+                      }
+                    }}
                     placeholder="000000"
                   />
                 </Field>
                 {challenge.demoOtp ? (
                   <div className="notice" style={{ marginBottom: 14 }}>
                     <span>
-                      Demo account: use verification code <strong>{challenge.demoOtp}</strong>.
+                      Demo account: use verification code <strong>{challenge.demoOtp}</strong>
+                      {isTotp ? ' or the current code from your authenticator app.' : '.'}
+                    </span>
+                  </div>
+                ) : isTotp ? (
+                  <div className="notice" style={{ marginBottom: 14 }}>
+                    <span>
+                      Open Google Authenticator, Authy or any TOTP app, then type the current 6-digit code. Lost your
+                      phone? Enter one of the recovery codes you saved when turning on two-factor.
                     </span>
                   </div>
                 ) : (
@@ -156,7 +182,7 @@ export default function Login() {
                     </span>
                   </div>
                 )}
-                <button type="submit" className="btn paper-dark block" disabled={busy || code.length !== 6}>
+                <button type="submit" className="btn paper-dark block" disabled={busy || code.length < 6}>
                   {busy ? <Spinner label="Verifying" /> : 'Verify and continue'}
                 </button>
               </form>

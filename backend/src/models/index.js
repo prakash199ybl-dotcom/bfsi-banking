@@ -13,6 +13,7 @@ const AmlAlert = require('./AmlAlert')(sequelize, DataTypes);
 const ScheduledTransfer = require('./ScheduledTransfer')(sequelize, DataTypes);
 const Split = require('./Split')(sequelize, DataTypes);
 const SplitShare = require('./SplitShare')(sequelize, DataTypes);
+const MfaRecoveryCode = require('./MfaRecoveryCode')(sequelize, DataTypes);
 
 User.hasMany(Account, { foreignKey: 'user_id', onDelete: 'CASCADE' });
 Account.belongsTo(User, { foreignKey: 'user_id' });
@@ -60,6 +61,9 @@ SplitShare.belongsTo(Split, { foreignKey: 'split_id' });
 User.hasMany(SplitShare, { foreignKey: 'user_id', onDelete: 'SET NULL' });
 SplitShare.belongsTo(User, { foreignKey: 'user_id' });
 
+User.hasMany(MfaRecoveryCode, { foreignKey: 'user_id', onDelete: 'CASCADE' });
+MfaRecoveryCode.belongsTo(User, { foreignKey: 'user_id' });
+
 module.exports = {
   sequelize,
   User,
@@ -74,4 +78,5 @@ module.exports = {
   ScheduledTransfer,
   Split,
   SplitShare,
+  MfaRecoveryCode,
 };

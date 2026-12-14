@@ -30,6 +30,7 @@ No real payments, credit or identity checks are involved. Everything runs on loc
 
 ### Trust and compliance
 - Adaptive login risk (unknown device, new IP, odd hour, recent failures) with email OTP
+- Optional two-factor authentication with any free authenticator app (TOTP: Google Authenticator, Authy, Microsoft Authenticator) — QR setup, 8 one-time recovery codes, replay protection
 - Trusted-device indicator, known devices list, session revocation, security activity trail
 - KYC submission and manual compliance review; unverified accounts have a lower transfer cap
 - AML rules for large debits, structuring just below the threshold, and high-velocity debits
@@ -46,7 +47,7 @@ No real payments, credit or identity checks are involved. Everything runs on loc
 | Database | PostgreSQL 17 |
 | Cache / sessions | Redis via ioredis, with in-memory fallback for local dev |
 | Realtime | Socket.IO (JWT handshake, per-user rooms) |
-| Auth | Short-lived JWT access token + rotating refresh token + server-side sessions |
+| Auth | Short-lived JWT access token + rotating refresh token + server-side sessions; adaptive step-up with email OTP or TOTP authenticator (otplib) |
 | Mail | Nodemailer SMTP, or console output in development |
 
 ## Project structure
@@ -141,13 +142,14 @@ All passwords are `Demo@12345`. When `DEMO_OTP` is set (default `123456` in `.en
 
 ## Suggested demo walkthrough
 
-1. Sign in as `prakash@demo.in`. A new device triggers OTP: demo accounts use the fixed `DEMO_OTP` (123456), and the screen shows it; accounts outside `@demo.in` get an emailed code (backend terminal when SMTP is unset).
-2. Show the dashboard, then open Transactions and split a debit. Copy the public link and open it in a private window — it shows the breakdown read-only.
-3. On the split page, mark a share paid, then confirm it as the payer. A "Split Settlement" credit appears in the ledger and the balance updates.
-4. Make a transfer to a new payee. Larger or unusual transfers trigger a confirmation code (`confirmation code is …` in the terminal); very high scores are blocked and raise an alert.
-5. Open Statements and download a PDF or CSV; check Analytics for cashflow and category splits.
-6. Sign in as `compliance@demo.in` to approve/reject KYC submissions and review or dismiss AML alerts.
-7. Check Security for devices, sessions and the sign-in risk trail; check KYC for the verification state.
+1. Sign in as `prakash@demo.in`. A new device triggers verification: demo accounts use the fixed `DEMO_OTP` (123456), and the screen shows it; accounts outside `@demo.in` get an emailed code (backend terminal when SMTP is unset).
+2. Open Security → Two-factor authentication → Set up authenticator. Scan the QR code with any free TOTP app (Google Authenticator, Authy, Microsoft Authenticator), enter the 6-digit code, and save the 8 recovery codes shown once. On the next high-risk sign-in, the app's code (or a recovery code) replaces the email OTP. Turn it off from the same panel with a current code.
+3. Show the dashboard, then open Transactions and split a debit. Copy the public link and open it in a private window — it shows the breakdown read-only.
+4. On the split page, mark a share paid, then confirm it as the payer. A "Split Settlement" credit appears in the ledger and the balance updates.
+5. Make a transfer to a new payee. Larger or unusual transfers trigger a confirmation code (`confirmation code is …` in the terminal); very high scores are blocked and raise an alert.
+6. Open Statements and download a PDF or CSV; check Analytics for cashflow and category splits.
+7. Sign in as `compliance@demo.in` to approve/reject KYC submissions and review or dismiss AML alerts.
+8. Check Security for devices, sessions, 2FA and the sign-in risk trail; check KYC for the verification state.
 
 ## Configuration
 
@@ -161,6 +163,7 @@ Key backend variables (see `backend/.env.example`):
 | `CORS_ORIGIN` | Allowed frontend origin |
 | `PUBLIC_APP_URL` | Base URL used when generating public split links |
 | `DEMO_OTP` | Fixed code for `@demo.in` accounts, and for everyone when SMTP is unset; empty means always random |
+| `MFA_ENCRYPTION_KEY` | Optional key for encrypting stored TOTP secrets; when empty, derived from `JWT_ACCESS_SECRET` |
 | `SMTP_*`, `MAIL_FROM` | SMTP mailer; without it, development logs mail to the console |
 | `AML_STRUCTURING_LIMIT` | AML reporting threshold (default ₹50,000) |
 | `KYC_UNVERIFIED_TRANSFER_LIMIT` | Per-transfer cap before KYC (default ₹10,000) |
@@ -233,6 +236,7 @@ DB_HOST=<pooler-host> DB_PORT=5432 DB_NAME=<db> DB_USER=<user> DB_PASSWORD=<pass
 ## Limitations
 
 - Simulated money and KYC only. Do not use real documents or payment details.
-- Email OTP is the only second factor; there is no SMS provider.
+- Second factor is email OTP or a TOTP authenticator app; there is no SMS provider.
+- Demo accounts with `DEMO_OTP` set can always use the fixed demo code even when TOTP is enabled, so the demo stays usable without a phone.
 - Tokens are stored in `localStorage` for demo simplicity; a production app would prefer httpOnly cookies and CSRF protection.
 - This is a portfolio project, not a regulated banking product.

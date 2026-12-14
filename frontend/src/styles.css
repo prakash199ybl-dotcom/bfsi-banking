@@ -1722,6 +1722,11 @@ table.ledger {
   padding: 11px 12px;
 }
 
+.code-input.wide-code {
+  letter-spacing: 0.12em;
+  font-size: 15px;
+}
+
 .risk-panel {
   border: 1px solid rgba(23, 37, 31, 0.14);
   border-radius: 10px;
@@ -2388,6 +2393,44 @@ table.ledger {
 
 .device-row:last-child {
   border-bottom: 0;
+}
+
+.mfa-setup {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.qr-img {
+  border-radius: 10px;
+  border: 1px solid rgba(23, 37, 31, 0.14);
+  background: #fff;
+  padding: 6px;
+  flex-shrink: 0;
+}
+
+.secret-code {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: rgba(201, 162, 75, 0.1);
+  border: 1px solid rgba(23, 37, 31, 0.14);
+  border-radius: 7px;
+  padding: 4px 9px;
+}
+
+.recovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.recovery-grid .secret-code {
+  text-align: center;
+  padding: 7px 9px;
+  font-size: 12.5px;
 }
 
 .queue-card {

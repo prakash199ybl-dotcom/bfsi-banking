@@ -1,4 +1,5 @@
 const authService = require('../services/auth.service');
+const mfaService = require('../services/mfa.service');
 const { deviceFingerprint } = require('../utils/crypto');
 
 function requestContext(req) {
@@ -76,4 +77,48 @@ async function removeDevice(req, res, next) {
   }
 }
 
-module.exports = { register, login, verifyOtp, refreshToken, logout, devices, removeDevice };
+async function mfaStatus(req, res, next) {
+  try {
+    res.json(await mfaService.status(req.user.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function mfaSetup(req, res, next) {
+  try {
+    res.json(await mfaService.setup(req.user.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function mfaEnable(req, res, next) {
+  try {
+    res.json(await mfaService.enable(req.user.id, req.body.code));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function mfaDisable(req, res, next) {
+  try {
+    res.json(await mfaService.disable(req.user.id, req.body.code));
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  register,
+  login,
+  verifyOtp,
+  refreshToken,
+  logout,
+  devices,
+  removeDevice,
+  mfaStatus,
+  mfaSetup,
+  mfaEnable,
+  mfaDisable,
+};

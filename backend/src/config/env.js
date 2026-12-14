@@ -21,6 +21,7 @@ const env = {
   },
   otpTtlSeconds: Number(process.env.OTP_TTL_SECONDS || 300),
   demoOtp: process.env.DEMO_OTP || '',
+  mfaEncryptionKey: process.env.MFA_ENCRYPTION_KEY || '',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   publicAppUrl: process.env.PUBLIC_APP_URL || 'http://localhost:5173',
   smtp: {

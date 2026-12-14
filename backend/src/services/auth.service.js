@@ -7,6 +7,7 @@ const { redis } = require('../config/redis');
 const { env } = require('../config/env');
 const riskEngine = require('./riskEngine');
 const otp = require('./otp.service');
+const mfa = require('./mfa.service');
 const mailer = require('./mailer');
 const { demoOtpCode } = require('./demoMode');
 const { claimForUser } = require('./split.service');
@@ -238,8 +239,38 @@ async function login({ email, password }, ctx) {
     };
   }
 
+  const mfaEnabled = Boolean(user.mfa_enabled);
   const demoCode = demoOtpCode(user);
-  const code = demoCode ? await otp.setCode(user.id, demoCode) : await otp.issue(user.id);
+  if (mfaEnabled) {
+    await mfa.resetAttempts(user.id);
+    if (demoCode) {
+      logger.info(`Demo code available for MFA sign-in: ${user.email}`);
+    } else if (risk.level === 'otp_alert') {
+      try {
+        await mailer.sendRiskAlertEmail(user, risk.score);
+      } catch (err) {
+        logger.error(`Risk alert email failed: ${err.message}`);
+      }
+    }
+  } else {
+    const code = demoCode ? await otp.setCode(user.id, demoCode) : await otp.issue(user.id);
+    if (demoCode) {
+      logger.info(`Demo verification code issued for ${user.email}`);
+    } else {
+      try {
+        await mailer.sendOtpEmail(user, code);
+      } catch (err) {
+        logger.error(`OTP email failed: ${err.message}`);
+      }
+      if (risk.level === 'otp_alert') {
+        try {
+          await mailer.sendRiskAlertEmail(user, risk.score);
+        } catch (err) {
+          logger.error(`Risk alert email failed: ${err.message}`);
+        }
+      }
+    }
+  }
   await redis.setex(
     `pending:${user.id}`,
     PENDING_LOGIN_TTL,
@@ -250,35 +281,30 @@ async function login({ email, password }, ctx) {
       ip: ctx.ip,
       userAgent: ctx.userAgent,
       fingerprint,
+      method: mfaEnabled ? 'totp' : 'email',
     })
   );
-  if (demoCode) {
-    logger.info(`Demo verification code issued for ${user.email}`);
-  } else {
-    try {
-      await mailer.sendOtpEmail(user, code);
-    } catch (err) {
-      logger.error(`OTP email failed: ${err.message}`);
-    }
-    if (risk.level === 'otp_alert') {
-      try {
-        await mailer.sendRiskAlertEmail(user, risk.score);
-      } catch (err) {
-        logger.error(`Risk alert email failed: ${err.message}`);
-      }
-    }
-  }
   await LoginAttempt.create({
     user_id: user.id,
     ip_address: ctx.ip,
-    device_info: { userAgent: ctx.userAgent, fingerprint },
+    device_info: { userAgent: ctx.userAgent, fingerprint, factor: mfaEnabled ? 'totp' : 'email' },
     risk_score: risk.score,
     status: 'otp_sent',
   });
 
+  let message;
+  if (mfaEnabled) {
+    message = demoCode
+      ? 'Use your authenticator app or the demo code shown on screen'
+      : 'Enter the code from your authenticator app';
+  } else {
+    message = demoCode ? 'Demo verification code is shown on screen' : 'Verification code sent to your email';
+  }
+
   return {
     status: 'otp_required',
-    message: demoCode ? 'Demo verification code is shown on screen' : 'Verification code sent to your email',
+    method: mfaEnabled ? 'totp' : 'email',
+    message,
     email: maskEmail(user.email),
     risk: { score: risk.score, reasons: risk.reasons, level: risk.level },
     demo_otp: demoCode || null,
@@ -291,17 +317,32 @@ async function verifyOtp({ email, code }, ctx) {
 
   const pendingRaw = await redis.get(`pending:${user.id}`);
   if (!pendingRaw) throw new ApiError(400, 'No pending sign-in. Please log in again.');
+  const pending = JSON.parse(pendingRaw);
 
-  const result = await otp.verify(user.id, code);
-  if (!result.ok) {
-    if (result.reason === 'expired') throw new ApiError(400, 'Code expired. Please log in again.');
-    if (result.reason === 'too_many_attempts') {
-      throw new ApiError(429, 'Too many incorrect codes. Please log in again.');
+  if (pending.method === 'totp' && user.mfa_enabled) {
+    const result = await mfa.verifyLogin(user, code, { demoCode: demoOtpCode(user) });
+    if (!result.ok) {
+      if (result.reason === 'too_many_attempts') {
+        await redis.del(`pending:${user.id}`);
+        await mfa.resetAttempts(user.id);
+        throw new ApiError(429, 'Too many incorrect codes. Please log in again.');
+      }
+      if (result.reason === 'replayed') {
+        throw new ApiError(401, 'This code was already used. Enter the next code from your app.');
+      }
+      throw new ApiError(401, 'Invalid verification code');
     }
-    throw new ApiError(401, 'Invalid verification code');
+  } else {
+    const result = await otp.verify(user.id, code);
+    if (!result.ok) {
+      if (result.reason === 'expired') throw new ApiError(400, 'Code expired. Please log in again.');
+      if (result.reason === 'too_many_attempts') {
+        throw new ApiError(429, 'Too many incorrect codes. Please log in again.');
+      }
+      throw new ApiError(401, 'Invalid verification code');
+    }
   }
 
-  const pending = JSON.parse(pendingRaw);
   const fingerprint = pending.fingerprint || deviceFingerprint(ctx.userAgent, ctx.ip);
   let device = await Device.findOne({
     where: { user_id: user.id, device_fingerprint: fingerprint },

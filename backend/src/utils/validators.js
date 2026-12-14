@@ -16,7 +16,10 @@ const schemas = {
   }),
   verifyOtp: Joi.object({
     email: Joi.string().email().max(255).required(),
-    code: Joi.string().pattern(/^\d{6}$/).required(),
+    code: Joi.string().pattern(/^[A-Za-z0-9-]{6,24}$/).required(),
+  }),
+  mfaCode: Joi.object({
+    code: Joi.string().pattern(/^[A-Za-z0-9-]{6,24}$/).required(),
   }),
   refreshToken: Joi.object({
     refresh_token: Joi.string().length(96).hex().required(),
